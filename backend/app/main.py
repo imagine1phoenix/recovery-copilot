@@ -20,6 +20,11 @@ app.add_middleware(
 )
 
 
+from app.routers.webhook import router as webhook_router
+
+app.include_router(webhook_router)
+
+
 @app.get("/")
 def read_root():
     return {
