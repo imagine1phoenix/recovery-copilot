@@ -11,8 +11,8 @@
 | Phase | Description | Target Day | Status | Commit / PR |
 | :--- | :--- | :--- | :--- | :--- |
 | **Phase 1** | Foundation & Dataset Scaffolding | Day 1 | ✅ **COMPLETED** | `64a2fa9` |
-| **Phase 2** | Diagnosis Pipeline (Cognitive Layer) | Day 2 | 🟡 **IN PROGRESS** | Pending |
-| **Phase 3** | Decision + Guardrails Engine (Safety Layer) | Day 3 | ⚪ **PENDING** | Pending |
+| **Phase 2** | Diagnosis Pipeline (Cognitive Layer) | Day 2 | ✅ **COMPLETED** | `60b938d` |
+| **Phase 3** | Decision + Guardrails Engine (Safety Layer) | Day 3 | 🟡 **UP NEXT** | Pending |
 | **Phase 4** | Razorpay Integration & Webhook Listener | Day 4 | ⚪ **PENDING** | Pending |
 | **Phase 5** | Baseline Benchmark, Audit Logger & Exceptions | Day 5 | ⚪ **PENDING** | Pending |
 | **Phase 6** | 3-Column Interactive Cockpit Dashboard UI | Day 6 | ⚪ **PENDING** | Pending |
@@ -40,17 +40,18 @@
 
 ---
 
-### Phase 2: Diagnosis Pipeline (Day 2) — 🟡 UP NEXT
+### Phase 2: Diagnosis Pipeline (Day 2) — ✅ COMPLETED
 **Deliverables:**
-- [ ] `backend/app/integrations/claude_client.py`: Anthropic API client wrapper for Claude Sonnet 4 with deterministic offline mock fallback.
-- [ ] `backend/app/services/diagnoser.py`: `DiagnoserService` using exact Claude system prompt and schema extraction.
-- [ ] `backend/tests/test_diagnoser.py`: Unit test suite covering 5 messy, unstructured Indian gateway error strings.
+- [x] `backend/app/integrations/claude_client.py`: Anthropic API client wrapper for Claude Sonnet 4 with deterministic offline mock fallback.
+- [x] `backend/app/services/detector.py`: `DetectorService` for risk exposure, urgency scoring, and categorization.
+- [x] `backend/app/services/diagnoser.py`: `DiagnoserService` using exact Claude system prompt and schema extraction.
+- [x] `backend/tests/test_diagnoser.py`: Unit test suite covering 5 messy, unstructured Indian gateway error strings + edge cases.
 
 **Acceptance Criteria:**
-- [ ] `pytest tests/test_diagnoser.py` passes on 5 sample messy strings.
-- [ ] Each diagnosis returns valid `Diagnosis` object with `confidence_score >= 0.7` for clear cases.
-- [ ] Proper error handling for invalid or unclassifiable gateway strings (`UNKNOWN`, `is_recoverable=False`).
-- **Commit Target:** `feat(phase-2): implement DiagnoserService with Claude Sonnet and test suite`
+- [x] `pytest tests/test_diagnoser.py` passes on 5 sample messy strings (7/7 unit tests passed).
+- [x] Each diagnosis returns valid `Diagnosis` object with `confidence_score >= 0.7` for clear cases (Verified).
+- [x] Proper error handling for invalid or unclassifiable gateway strings (`UNKNOWN`, `is_recoverable=False`) (Verified).
+- **Commit Target:** `feat(phase-2): implement DiagnoserService with Claude Sonnet and unit test suite`
 
 ---
 
