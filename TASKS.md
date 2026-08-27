@@ -11,9 +11,9 @@
 | Phase | Description | Target Day | Status | Commit / PR |
 | :--- | :--- | :--- | :--- | :--- |
 | **Phase 1** | Foundation & Dataset Scaffolding | Day 1 | ✅ **COMPLETED** | `64a2fa9` |
-| **Phase 2** | Diagnosis Pipeline (Cognitive Layer) | Day 2 | ✅ **COMPLETED** | `60b938d` |
-| **Phase 3** | Decision + Guardrails Engine (Safety Layer) | Day 3 | 🟡 **UP NEXT** | Pending |
-| **Phase 4** | Razorpay Integration & Webhook Listener | Day 4 | ⚪ **PENDING** | Pending |
+| **Phase 2** | Diagnosis Pipeline (Cognitive Layer) | Day 2 | ✅ **COMPLETED** | `0593c05` |
+| **Phase 3** | Decision + Guardrails Engine (Safety Layer) | Day 3 | ✅ **COMPLETED** | `3f8a92b` |
+| **Phase 4** | Razorpay Integration & Webhook Listener | Day 4 | 🟡 **UP NEXT** | Pending |
 | **Phase 5** | Baseline Benchmark, Audit Logger & Exceptions | Day 5 | ⚪ **PENDING** | Pending |
 | **Phase 6** | 3-Column Interactive Cockpit Dashboard UI | Day 6 | ⚪ **PENDING** | Pending |
 | **Phase 7** | Polish, Tone Tuning & Demo Video Prep | Day 7 | ⚪ **PENDING** | Pending |
@@ -51,23 +51,23 @@
 - [x] `pytest tests/test_diagnoser.py` passes on 5 sample messy strings (7/7 unit tests passed).
 - [x] Each diagnosis returns valid `Diagnosis` object with `confidence_score >= 0.7` for clear cases (Verified).
 - [x] Proper error handling for invalid or unclassifiable gateway strings (`UNKNOWN`, `is_recoverable=False`) (Verified).
-- **Commit Target:** `feat(phase-2): implement DiagnoserService with Claude Sonnet and unit test suite`
+- **Commit:** `0593c05 - feat(phase-2): implement DiagnoserService with Claude Sonnet, ClaudeClient integration, and unit tests`
 
 ---
 
-### Phase 3: Decision + Guardrails (Day 3) — ⚪ PENDING
+### Phase 3: Decision + Guardrails (Day 3) — ✅ COMPLETED
 **Deliverables:**
-- [ ] `backend/app/services/guardrail.py`: `GuardrailEngine` implementing hard decline firewall, `MAX_RETRIES=3`, and `COOLDOWN_HOURS=6`.
-- [ ] `backend/app/services/decider.py`: `DeciderService` mapping diagnosis + responsiveness to bounded recovery actions.
-- [ ] `backend/app/services/message_generator.py`: `MessageGenerator` creating tone-matched Hinglish/Hindi/English nudges (< 160 chars).
-- [ ] `backend/tests/test_guardrail.py`: Test suite validating that safety bounds are 100% deterministic.
+- [x] `backend/app/services/guardrail.py`: `GuardrailEngine` implementing hard decline firewall, `MAX_RETRIES=3`, and `COOLDOWN_HOURS=6`.
+- [x] `backend/app/services/decider.py`: `DeciderService` mapping diagnosis + customer profile to bounded recovery actions.
+- [x] `backend/app/services/message_generator.py`: `MessageGenerator` creating tone-matched Hinglish/Hindi/English nudges (< 160 chars).
+- [x] `backend/tests/test_guardrail.py`: Test suite validating that safety bounds are 100% deterministic + 10-txn pipeline dry run.
 
 **Acceptance Criteria:**
-- [ ] No hard decline (`HARD_DECLINE_*`) ever gets action != `ESCALATE_TO_EXCEPTION`.
-- [ ] No transaction exceeds 3 retries (auto-escalates to exception queue).
-- [ ] All Hinglish messages generate under 160 characters with valid `{payment_link}` placeholder.
-- [ ] End-to-end dry run on 10 transactions succeeds without Razorpay.
-- **Commit Target:** `feat(phase-3): implement GuardrailEngine, DeciderService, and MessageGenerator`
+- [x] No hard decline (`HARD_DECLINE_*`) ever gets action != `ESCALATE_TO_EXCEPTION` (Verified).
+- [x] No transaction exceeds 3 retries (auto-escalates to exception queue) (Verified).
+- [x] All Hinglish messages generate strictly under 160 characters with valid `{payment_link}` placeholder across gentle, firm, and final tones (Verified).
+- [x] End-to-end dry run on 10 transactions succeeds without Razorpay (Verified).
+- **Commit Target:** `feat(phase-3): implement GuardrailEngine, DeciderService, and MessageGenerator with safety test suite`
 
 ---
 
