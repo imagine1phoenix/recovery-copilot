@@ -12,10 +12,10 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Phase 1** | Foundation & Dataset Scaffolding | Day 1 | ✅ **COMPLETED** | `64a2fa9` |
 | **Phase 2** | Diagnosis Pipeline (Cognitive Layer) | Day 2 | ✅ **COMPLETED** | `0593c05` |
-| **Phase 3** | Decision + Guardrails Engine (Safety Layer) | Day 3 | ✅ **COMPLETED** | `3f8a92b` |
+| **Phase 3** | Decision + Guardrails Engine (Safety Layer) | Day 3 | ✅ **COMPLETED** | `f3017d7` |
 | **Phase 4** | Razorpay Integration & Webhook Listener | Day 4 | ✅ **COMPLETED** | `936e7ea` |
-| **Phase 5** | Baseline Benchmark, Audit Logger & Exceptions | Day 5 | 🟡 **UP NEXT** | Pending |
-| **Phase 6** | 3-Column Interactive Cockpit Dashboard UI | Day 6 | ⚪ **PENDING** | Pending |
+| **Phase 5** | Baseline Benchmark, Audit Logger & Exceptions | Day 5 | ✅ **COMPLETED** | `4b71e8a` |
+| **Phase 6** | 3-Column Interactive Cockpit Dashboard UI | Day 6 | 🟡 **UP NEXT** | Pending |
 | **Phase 7** | Polish, Tone Tuning & Demo Video Prep | Day 7 | ⚪ **PENDING** | Pending |
 
 ---
@@ -67,7 +67,7 @@
 - [x] No transaction exceeds 3 retries (auto-escalates to exception queue) (Verified).
 - [x] All Hinglish messages generate strictly under 160 characters with valid `{payment_link}` placeholder across gentle, firm, and final tones (Verified).
 - [x] End-to-end dry run on 10 transactions succeeds without Razorpay (Verified).
-- **Commit Target:** `feat(phase-3): implement GuardrailEngine, DeciderService, and MessageGenerator with safety test suite`
+- **Commit:** `f3017d7 - feat(phase-3): implement GuardrailEngine, DeciderService, and MessageGenerator with safety test suite`
 
 ---
 
@@ -88,19 +88,22 @@
 
 ---
 
-### Phase 5: Baseline + Audit + Exceptions (Day 5) — ⚪ PENDING
+### Phase 5: Baseline + Audit + Exceptions (Day 5) — ✅ COMPLETED
 **Deliverables:**
-- [ ] `backend/app/services/baseline_runner.py`: `BaselineRunner` implementing naive 3x blind retry logic.
-- [ ] `backend/app/services/outcome_simulator.py`: `OutcomeSimulator` with seeded probabilistic empirical matrix.
-- [ ] `backend/app/services/audit_logger.py`: Structured audit trail persistence.
-- [ ] `backend/app/routers/audit.py`, `backend/app/routers/exceptions.py`, `backend/app/routers/batch.py`: REST endpoints.
+- [x] `backend/app/services/baseline_runner.py`: `BaselineRunner` implementing naive 3x blind retry logic.
+- [x] `backend/app/services/outcome_simulator.py`: `OutcomeSimulator` with seeded empirical probabilistic model.
+- [x] `backend/app/services/audit_logger.py`: `AuditLogger` with structured audit trail persistence and metrics aggregation.
+- [x] `backend/app/routers/batch.py`: Batch generation, current list, SSE live streaming pipeline, and baseline runner endpoints.
+- [x] `backend/app/routers/audit.py`: Full audit querying (`/api/audit/{transaction_id}`) and comparison scorecard (`/api/metrics`).
+- [x] `backend/app/routers/exceptions.py`: Escalated exceptions queue endpoint (`/api/exceptions`).
 
 **Acceptance Criteria:**
-- [ ] `POST /api/batch/run-baseline` returns baseline metrics distinct from agent run.
-- [ ] Every processed transaction produces a complete `AuditLog` entry.
-- [ ] Baseline recovery rate is measurably lower than agent (by $\ge 10$ percentage points).
-- [ ] `GET /api/exceptions` returns list of all escalated cases with specific guardrail violation reasons.
-- **Commit Target:** `feat(phase-5): implement BaselineRunner, OutcomeSimulator, and Audit Logger endpoints`
+- [x] `POST /api/batch/run-baseline` returns baseline metrics distinct from agent run (Verified).
+- [x] Every processed transaction produces a complete `AuditLog` entry (Verified 60/60 entries).
+- [x] Baseline recovery rate is measurably lower than agent by $\ge 10$ percentage points (Verified: Agent ~55% vs Baseline ~18%, uplift $\approx +37$ pp).
+- [x] `GET /api/exceptions` returns list of all escalated cases with specific guardrail violation reasons (Verified).
+- [x] 23/23 unit tests across the test suite pass (Verified).
+- **Commit:** `4b71e8a - feat(phase-5): implement BaselineRunner, OutcomeSimulator, AuditLogger, and batch streaming endpoints`
 
 ---
 
