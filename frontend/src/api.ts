@@ -1,0 +1,123 @@
+import type { Transaction, AuditLog, ComparisonMetrics, AgentStreamEvent } from './types';
+
+const API_BASE = '/api';
+
+export async function fetchCurrentBatch(): Promise<Transaction[]> {
+  const res = await fetch(`${API_BASE}/batch/current`);
+  if (!res.ok) throw new Error('Failed to fetch current batch');
+  const data = await res.json();
+  return data.transactions || [];
+}
+
+export async function generateNewBatch(): Promise<Transaction[]> {
+  const res = await fetch(`${API_BASE}/batch/generate`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to generate batch');
+  const data = await res.json();
+  return data.transactions || [];
+}
+
+export async function fetchMetrics(): Promise<ComparisonMetrics> {
+  const res = await fetch(`${API_BASE}/metrics`);
+  if (!res.ok) throw new Error('Failed to fetch metrics');
+  return await res.json();
+}
+
+export async function fetchAllAuditLogs(): Promise<AuditLog[]> {
+  const res = await fetch(`${API_BASE}/audit`);
+  if (!res.ok) throw new Error('Failed to fetch audit logs');
+  return await res.json();
+}
+
+export async function fetchAuditLog(transactionId: string): Promise<AuditLog> {
+  const res = await fetch(`${API_BASE}/audit/${transactionId}`);
+  if (!res.ok) throw new Error(`Failed to fetch audit log for ${transactionId}`);
+  return await res.json();
+}
+
+export async function fetchExceptions(): Promise<AuditLog[]> {
+  const res = await fetch(`${API_BASE}/exceptions`);
+  if (!res.ok) throw new Error('Failed to fetch exceptions');
+  return await res.json();
+}
+
+export async function runBaseline(): Promise<any> {
+  const res = await fetch(`${API_BASE}/batch/run-baseline`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to run baseline benchmark');
+  return await res.json();
+}
+
+export function streamAgentExecution(
+  onEvent: (event: AgentStreamEvent) => void,
+  onError: (err: Error) => void,
+  onComplete: () => void
+): () => void {
+  const controller = new AbortController();
+
+  fetch(`${API_BASE}/batch/run`, {
+    method: 'POST',
+    signal: controller.signal,
+    headers: {
+      Accept: 'text/event-stream',
+    },
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const reader = response.body?.getReader();
+      if (!reader) throw new Error('Response body is null');
+
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n\n');
+        buffer = lines.pop() || '';
+
+        for (const block of lines) {
+          const trimmed = block.trim();
+          if (!trimmed) continue;
+
+          let eventName = 'message';
+          let eventData = '';
+
+          for (const line of trimmed.split('\n')) {
+            if (line.startsWith('event:')) {
+              eventName = line.slice(6).trim();
+            } else if (line.startsWith('data:')) {
+              eventData = line.slice(5).trim();
+            }
+          }
+
+          if (eventData) {
+            try {
+              const parsed = JSON.parse(eventData);
+              onEvent({
+                event: eventName as any,
+                transaction_id: parsed.transaction_id,
+                data: parsed,
+              });
+            } catch (e) {
+              console.warn('Failed to parse SSE line:', eventData);
+            }
+          }
+        }
+      }
+
+      onComplete();
+    })
+    .catch((err) => {
+      if (err.name !== 'AbortError') {
+        onError(err);
+      }
+    });
+
+  return () => {
+    controller.abort();
+  };
+}
