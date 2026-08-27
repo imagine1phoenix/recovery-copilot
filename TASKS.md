@@ -1,0 +1,144 @@
+# Recovery Copilot — Master Task & Phase Tracker
+**Target Submission:** Razorpay Buildathon Track 03  
+**Project Lead:** Prit Vijay Thacker  
+**Target Completion:** September 5, 2026  
+**Execution Status:** Active Build  
+
+---
+
+## 📊 Phase Progress Summary
+
+| Phase | Description | Target Day | Status | Commit / PR |
+| :--- | :--- | :--- | :--- | :--- |
+| **Phase 1** | Foundation & Dataset Scaffolding | Day 1 | ✅ **COMPLETED** | `64a2fa9` |
+| **Phase 2** | Diagnosis Pipeline (Cognitive Layer) | Day 2 | 🟡 **IN PROGRESS** | Pending |
+| **Phase 3** | Decision + Guardrails Engine (Safety Layer) | Day 3 | ⚪ **PENDING** | Pending |
+| **Phase 4** | Razorpay Integration & Webhook Listener | Day 4 | ⚪ **PENDING** | Pending |
+| **Phase 5** | Baseline Benchmark, Audit Logger & Exceptions | Day 5 | ⚪ **PENDING** | Pending |
+| **Phase 6** | 3-Column Interactive Cockpit Dashboard UI | Day 6 | ⚪ **PENDING** | Pending |
+| **Phase 7** | Polish, Tone Tuning & Demo Video Prep | Day 7 | ⚪ **PENDING** | Pending |
+
+---
+
+## 🛠 Detailed Phase Checklist & Acceptance Gates
+
+### Phase 1: Foundation (Day 1) — ✅ COMPLETED
+**Deliverables:**
+- [x] Repository structure created according to spec.
+- [x] Backend FastAPI environment configured (`requirements.txt`, `config.py`, `logger.py`, `.env.example`).
+- [x] All 4 Pydantic core models implemented (`Transaction`, `Diagnosis`, `Decision`, `AuditLog`).
+- [x] Frontend React 18 + Vite 5 + TypeScript + TailwindCSS v3+ shell initialized.
+- [x] Synthetic dataset generator (`data/generate_dataset.py`) produces 60 records in `data/transactions.json`.
+- [x] Operational directives logged in `rules.md` and Architectural Decisions logged in `docs/DECISIONS.md`.
+
+**Acceptance Criteria Verification:**
+- [x] `cd backend && uvicorn app.main:app --reload` returns `200 OK` on `/health` (Verified).
+- [x] `cd frontend && npm run dev` renders dashboard shell on `http://localhost:5173` (Verified).
+- [x] `python data/generate_dataset.py` produces `transactions.json` with 60 records (Verified).
+- [x] Dataset distribution matches: 24 Soft (40%), 12 Hard (20%), 15 Abandonment (25%), 9 Subscription (15%) (Verified with `pytest backend/tests/test_foundation.py`).
+- **Commit:** `64a2fa9 - feat(phase-1): scaffold repo structure, FastAPI backend, React Vite frontend, and 60-transaction synthetic dataset`
+
+---
+
+### Phase 2: Diagnosis Pipeline (Day 2) — 🟡 UP NEXT
+**Deliverables:**
+- [ ] `backend/app/integrations/claude_client.py`: Anthropic API client wrapper for Claude Sonnet 4 with deterministic offline mock fallback.
+- [ ] `backend/app/services/diagnoser.py`: `DiagnoserService` using exact Claude system prompt and schema extraction.
+- [ ] `backend/tests/test_diagnoser.py`: Unit test suite covering 5 messy, unstructured Indian gateway error strings.
+
+**Acceptance Criteria:**
+- [ ] `pytest tests/test_diagnoser.py` passes on 5 sample messy strings.
+- [ ] Each diagnosis returns valid `Diagnosis` object with `confidence_score >= 0.7` for clear cases.
+- [ ] Proper error handling for invalid or unclassifiable gateway strings (`UNKNOWN`, `is_recoverable=False`).
+- **Commit Target:** `feat(phase-2): implement DiagnoserService with Claude Sonnet and test suite`
+
+---
+
+### Phase 3: Decision + Guardrails (Day 3) — ⚪ PENDING
+**Deliverables:**
+- [ ] `backend/app/services/guardrail.py`: `GuardrailEngine` implementing hard decline firewall, `MAX_RETRIES=3`, and `COOLDOWN_HOURS=6`.
+- [ ] `backend/app/services/decider.py`: `DeciderService` mapping diagnosis + responsiveness to bounded recovery actions.
+- [ ] `backend/app/services/message_generator.py`: `MessageGenerator` creating tone-matched Hinglish/Hindi/English nudges (< 160 chars).
+- [ ] `backend/tests/test_guardrail.py`: Test suite validating that safety bounds are 100% deterministic.
+
+**Acceptance Criteria:**
+- [ ] No hard decline (`HARD_DECLINE_*`) ever gets action != `ESCALATE_TO_EXCEPTION`.
+- [ ] No transaction exceeds 3 retries (auto-escalates to exception queue).
+- [ ] All Hinglish messages generate under 160 characters with valid `{payment_link}` placeholder.
+- [ ] End-to-end dry run on 10 transactions succeeds without Razorpay.
+- **Commit Target:** `feat(phase-3): implement GuardrailEngine, DeciderService, and MessageGenerator`
+
+---
+
+### Phase 4: Razorpay Integration (Day 4) — ⚪ PENDING
+**Deliverables:**
+- [ ] `backend/app/integrations/razorpay_client.py`: `RazorpayClient` wrapping SDK with `create_payment_link` and `get_payment_status`.
+- [ ] `backend/app/services/action_executor.py`: `ActionExecutor` orchestrating payment link generation and scheduled nudges.
+- [ ] `backend/app/routers/webhook.py`: Webhook listener endpoint `/webhook/razorpay`.
+- [ ] `SIMULATION_MODE=true` toggle for offline demo execution with mock `rzp.io/*` short links.
+
+**Acceptance Criteria:**
+- [ ] `POST /api/batch/run` creates at least 1 real Razorpay payment link (or authentic simulated `rzp.io` short URL).
+- [ ] Payment link URL returned is a valid `https://rzp.io/*` URL format.
+- [ ] Webhook endpoint `/webhook/razorpay` accepts and processes test webhook payload.
+- [ ] `SIMULATION_MODE=true` environment variable cleanly bypasses external network calls with zero crashes.
+- **Commit Target:** `feat(phase-4): integrate Razorpay Python SDK, payment links, and webhook handler`
+
+---
+
+### Phase 5: Baseline + Audit + Exceptions (Day 5) — ⚪ PENDING
+**Deliverables:**
+- [ ] `backend/app/services/baseline_runner.py`: `BaselineRunner` implementing naive 3x blind retry logic.
+- [ ] `backend/app/services/outcome_simulator.py`: `OutcomeSimulator` with seeded probabilistic empirical matrix.
+- [ ] `backend/app/services/audit_logger.py`: Structured audit trail persistence.
+- [ ] `backend/app/routers/audit.py`, `backend/app/routers/exceptions.py`, `backend/app/routers/batch.py`: REST endpoints.
+
+**Acceptance Criteria:**
+- [ ] `POST /api/batch/run-baseline` returns baseline metrics distinct from agent run.
+- [ ] Every processed transaction produces a complete `AuditLog` entry.
+- [ ] Baseline recovery rate is measurably lower than agent (by $\ge 10$ percentage points).
+- [ ] `GET /api/exceptions` returns list of all escalated cases with specific guardrail violation reasons.
+- **Commit Target:** `feat(phase-5): implement BaselineRunner, OutcomeSimulator, and Audit Logger endpoints`
+
+---
+
+### Phase 6: Dashboard UI (Day 6) — ⚪ PENDING
+**Deliverables:**
+- [ ] `frontend/src/components/BatchFeed.tsx`: 30% left column displaying 60 transaction cards with filter tabs.
+- [ ] `frontend/src/components/ReasoningConsole.tsx`: 40% center column displaying live streaming LLM reasoning & Hinglish preview.
+- [ ] `frontend/src/components/MetricsPanel.tsx`: 30% right column with side-by-side Agent vs. Baseline uplift metrics.
+- [ ] `frontend/src/components/ExceptionTable.tsx`: Full-width expandable table for escalated transactions.
+- [ ] `frontend/src/components/AuditTimeline.tsx`: Modal drill-down for chronological transaction lifecycle.
+
+**Acceptance Criteria:**
+- [ ] Clicking any transaction card opens the detailed audit timeline modal.
+- [ ] Metrics panel updates reactively as the agent pipeline processes transactions.
+- [ ] Exception table shows all escalated cases with reasons and required actions.
+- [ ] Real-time SSE / event stream renders smoothly in the Reasoning Console.
+- **Commit Target:** `feat(phase-6): build 3-column reactive cockpit UI with live streaming reasoning and audit modal`
+
+---
+
+### Phase 7: Polish + Demo Prep (Day 7) — ⚪ PENDING
+**Deliverables:**
+- [ ] Hinglish tone variations (gentle, firm, final) demonstrated across retry attempts.
+- [ ] `docs/ARCHITECTURE.md` complete with detailed system diagrams and flowcharts.
+- [ ] `docs/DEMO_SCRIPT.md` complete with 5-minute judge walkthrough narrative.
+- [ ] Comprehensive `README.md` with one-command launch instructions.
+- [ ] End-to-end automated sanity verification script.
+
+**Acceptance Criteria:**
+- [ ] 3 tone levels (gentle/firm/final) demonstrably different in generated Hinglish text.
+- [ ] Full demo flow executes end-to-end in under 5 minutes with zero crashes.
+- [ ] Verified complete happy path and exception escalation path.
+- **Commit Target:** `feat(phase-7): finalize demo script, architecture documentation, README, and video assets`
+
+---
+
+## 🏆 Definition of Done (Final Hackathon Submission)
+1. Full pipeline runs end-to-end on all 60 synthetic transactions without manual intervention.
+2. Real Razorpay test-mode payment links (or verified simulation links) generated with short URLs.
+3. Baseline vs. Agent metrics demonstrate **$\ge 10$ percentage point** recovery uplift.
+4. **Zero guardrail violations** across the entire batch (hard declines never retried, max 3 retries).
+5. Immutable, structured audit log queryable for every single transaction.
+6. Responsive, high-aesthetic 3-column cockpit UI operating on `http://localhost:5173`.
