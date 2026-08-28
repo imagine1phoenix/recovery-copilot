@@ -9,6 +9,7 @@ import {
   Repeat,
   IndianRupee,
   ChevronRight,
+  CreditCard,
 } from 'lucide-react';
 import type { Transaction, AuditLog } from '../types';
 
@@ -17,6 +18,7 @@ interface BatchFeedProps {
   auditLogs: Record<string, AuditLog>;
   activeTxnId: string | null;
   onSelectTxn: (txn: Transaction) => void;
+  onSimulatePayment?: (txnId: string, paymentLinkId?: string) => void;
   isRunning?: boolean;
   currentProcessingId: string | null;
 }
@@ -57,6 +59,7 @@ export const BatchFeed: React.FC<BatchFeedProps> = ({
   auditLogs,
   activeTxnId,
   onSelectTxn,
+  onSimulatePayment,
   isRunning,
   currentProcessingId,
 }) => {
@@ -88,9 +91,9 @@ export const BatchFeed: React.FC<BatchFeedProps> = ({
   const recoveredCount = Object.values(auditLogs).filter((l) => l.outcome === 'RECOVERED').length;
 
   return (
-    <div className="glass-panel rounded-2xl flex flex-col h-full overflow-hidden border border-slate-800/70 shadow-2xl">
+    <div className="glass-panel rounded-2xl flex flex-col h-full min-h-0 overflow-hidden border border-slate-800/70 shadow-2xl">
       {/* Header */}
-      <div className="p-3.5 border-b border-slate-800/80 space-y-2.5">
+      <div className="p-3.5 border-b border-slate-800/80 space-y-2.5 flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="relative">
@@ -144,7 +147,7 @@ export const BatchFeed: React.FC<BatchFeedProps> = ({
       </div>
 
       {/* Transaction List */}
-      <div className="flex-1 overflow-y-auto p-2.5 space-y-1.5">
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-2.5 space-y-1.5">
         {filteredTxns.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-48 text-slate-600 text-xs space-y-2">
             <Filter className="w-6 h-6 opacity-30" />
@@ -157,12 +160,14 @@ export const BatchFeed: React.FC<BatchFeedProps> = ({
             const isProcessing = currentProcessingId === txn.transaction_id;
             const cat = getCategory(txn);
             const catStyle = CATEGORY_STYLE[cat];
+            const isRecovered = audit?.outcome === 'RECOVERED';
+            const isEscalated = audit?.outcome === 'ESCALATED' || audit?.decision.action === 'ESCALATE_TO_EXCEPTION';
 
             return (
               <div
                 key={txn.transaction_id}
                 onClick={() => onSelectTxn(txn)}
-                className={`relative rounded-xl border cursor-pointer transition-all duration-200 overflow-hidden card-hover ${
+                className={`relative rounded-xl border cursor-pointer transition-all duration-200 overflow-hidden card-hover group ${
                   isSelected
                     ? 'bg-blue-950/50 border-blue-500/60 shadow-lg shadow-blue-500/10'
                     : isProcessing
@@ -175,12 +180,12 @@ export const BatchFeed: React.FC<BatchFeedProps> = ({
                   <div className="absolute top-0 left-0 right-0 h-0.5 shimmer" />
                 )}
 
-                {/* Outcome outcome indicator strip */}
+                {/* Outcome indicator strip */}
                 {audit && (
                   <div className={`absolute left-0 top-0 bottom-0 w-0.5 rounded-l-xl ${
-                    audit.outcome === 'RECOVERED'
-                      ? 'bg-emerald-500'
-                      : audit.outcome === 'ESCALATED' || audit.decision.action === 'ESCALATE_TO_EXCEPTION'
+                    isRecovered
+                      ? 'bg-emerald-500 shadow-sm shadow-emerald-500/50'
+                      : isEscalated
                       ? 'bg-red-500'
                       : audit.decision.action === 'SCHEDULED_RETRY_WITH_NUDGE'
                       ? 'bg-amber-400'
@@ -224,11 +229,11 @@ export const BatchFeed: React.FC<BatchFeedProps> = ({
                       </div>
                       {/* Status badge */}
                       {audit ? (
-                        audit.outcome === 'RECOVERED' ? (
-                          <span className="badge-recovered inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold">
+                        isRecovered ? (
+                          <span className="badge-recovered inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-sm shadow-emerald-500/15">
                             <CheckCircle2 className="w-2.5 h-2.5 mr-0.5" /> Recovered
                           </span>
-                        ) : audit.outcome === 'ESCALATED' || audit.decision.action === 'ESCALATE_TO_EXCEPTION' ? (
+                        ) : isEscalated ? (
                           <span className="badge-escalated inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold">
                             <AlertTriangle className="w-2.5 h-2.5 mr-0.5" /> Escalated
                           </span>
@@ -258,8 +263,27 @@ export const BatchFeed: React.FC<BatchFeedProps> = ({
                     {txn.raw_gateway_message}
                   </div>
 
+                  {/* Quick Action Pay button if not recovered and not hard decline */}
+                  {!isRecovered && !isEscalated && cat !== 'HARD' && (
+                    <div className="mt-2 flex items-center justify-between pt-1 border-t border-slate-800/60 text-[10px]">
+                      <span className="text-slate-500 font-mono">Simulate Customer Action</span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectTxn(txn);
+                          onSimulatePayment?.(txn.transaction_id, audit?.razorpay_action_ref || undefined);
+                        }}
+                        className="px-2 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold transition-all cursor-pointer"
+                        title="Simulate customer paying via Razorpay link and trigger webhook"
+                      >
+                        <CreditCard className="w-2.5 h-2.5" />
+                        <span>Simulate Pay</span>
+                      </button>
+                    </div>
+                  )}
+
                   {/* Audit result preview if selected + recovered */}
-                  {isSelected && audit?.outcome === 'RECOVERED' && (
+                  {isSelected && isRecovered && (
                     <div className="mt-1.5 flex items-center gap-1 text-[10px] text-emerald-400/80">
                       <ChevronRight className="w-3 h-3" />
                       <span>Click to view full audit trail</span>
@@ -274,3 +298,4 @@ export const BatchFeed: React.FC<BatchFeedProps> = ({
     </div>
   );
 };
+

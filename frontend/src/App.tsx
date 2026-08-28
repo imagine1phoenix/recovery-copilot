@@ -23,6 +23,7 @@ import {
   fetchExceptions,
   runBaseline,
   streamAgentExecution,
+  simulateCustomerPayment,
 } from './api';
 import type { Transaction, AuditLog, ComparisonMetrics, AgentStreamEvent } from './types';
 
@@ -40,6 +41,7 @@ export function App() {
   const [eventsLog, setEventsLog] = useState<Array<{ time: string; text: string; type?: string }>>([]);
   const [isRunningAgent, setIsRunningAgent] = useState(false);
   const [isRunningBaseline, setIsRunningBaseline] = useState(false);
+  const [isSimulatingPayment, setIsSimulatingPayment] = useState(false);
   const [isExceptionsOpen, setIsExceptionsOpen] = useState(false);
   const [timelineModalAudit, setTimelineModalAudit] = useState<AuditLog | null>(null);
   const [processedCount, setProcessedCount] = useState(0);
@@ -226,14 +228,52 @@ export function App() {
     }
   };
 
+  const handleSimulatePayment = async (txnId: string, paymentLinkId?: string) => {
+    if (isSimulatingPayment) return;
+    try {
+      setIsSimulatingPayment(true);
+      logEvent(`💳 [Customer Action] Customer opened Razorpay payment link for ${txnId}...`, 'info');
+
+      const result = await simulateCustomerPayment(txnId, paymentLinkId);
+
+      logEvent(`⚡ [Webhook Ingest] Received Razorpay Webhook '${result.event}' for ${txnId} (Payment ID: ${result.payment_id})`, 'info');
+      logEvent(`✅ [Webhook Verified] HMAC-SHA256 valid. Status updated to RECOVERED ✓`, 'success');
+
+      if (result.audit_log) {
+        setAuditLogs((prev) => ({
+          ...prev,
+          [txnId]: result.audit_log,
+        }));
+        if (activeTxn?.transaction_id === txnId) {
+          setActiveAudit(result.audit_log);
+        }
+      }
+
+      // Refresh metrics
+      try {
+        const updatedMetrics = await fetchMetrics();
+        setMetrics(updatedMetrics);
+        const excs = await fetchExceptions();
+        setExceptions(excs);
+      } catch {
+        // Ignore
+      }
+
+      setIsSimulatingPayment(false);
+    } catch (err: any) {
+      setIsSimulatingPayment(false);
+      logEvent(`❌ Webhook simulation failed: ${err.message}`, 'error');
+    }
+  };
+
   const totalAtRisk = transactions.reduce((acc, t) => acc + t.amount, 0);
   const recoveredCount = Object.values(auditLogs).filter((l) => l.outcome === 'RECOVERED').length;
   const progressPct = transactions.length > 0 ? (processedCount / transactions.length) * 100 : 0;
 
   return (
-    <div className="min-h-screen bg-[#080C14] text-slate-100 flex flex-col font-sans selection:bg-blue-500/30">
+    <div className="h-screen max-h-screen overflow-hidden bg-[#080C14] text-slate-100 flex flex-col font-sans selection:bg-blue-500/30">
       {/* Top Cockpit Header */}
-      <header className="gradient-border border-b border-slate-800/60 bg-slate-950/90 backdrop-blur-xl sticky top-0 z-40 px-5 py-0 flex flex-col">
+      <header className="gradient-border border-b border-slate-800/60 bg-slate-950/90 backdrop-blur-xl sticky top-0 z-40 px-5 py-0 flex flex-col flex-shrink-0">
         <div className="flex items-center justify-between h-[58px]">
           {/* Brand */}
           <div className="flex items-center space-x-3">
@@ -342,9 +382,9 @@ export function App() {
       </header>
 
       {/* Main 3-Column Cockpit */}
-      <main className={`flex-1 p-4 grid grid-cols-12 gap-4 max-w-[1800px] w-full mx-auto overflow-hidden ${isRunningAgent ? 'h-[calc(100vh-60px)]' : 'h-[calc(100vh-58px)]'}`}>
+      <main className="flex-1 min-h-0 p-4 grid grid-cols-12 gap-4 max-w-[1800px] w-full mx-auto overflow-hidden">
         {/* Column 1: Batch Feed (3 cols) */}
-        <section className={`col-span-12 md:col-span-4 lg:col-span-3 h-full ${isRunningAgent ? 'agent-active-glow rounded-2xl' : ''}`}>
+        <section className={`col-span-12 md:col-span-4 lg:col-span-3 h-full min-h-0 flex flex-col overflow-hidden ${isRunningAgent ? 'agent-active-glow rounded-2xl' : ''}`}>
           <BatchFeed
             transactions={transactions}
             auditLogs={auditLogs}
@@ -356,24 +396,27 @@ export function App() {
                 setTimelineModalAudit(audit);
               }
             }}
+            onSimulatePayment={handleSimulatePayment}
             isRunning={isRunningAgent}
             currentProcessingId={currentProcessingId}
           />
         </section>
 
         {/* Column 2: Reasoning Console (5 cols) */}
-        <section className="col-span-12 md:col-span-8 lg:col-span-5 h-full">
+        <section className="col-span-12 md:col-span-8 lg:col-span-5 h-full min-h-0 flex flex-col overflow-hidden">
           <ReasoningConsole
             activeTxn={activeTxn}
             activeAudit={activeAudit}
             isRunning={isRunningAgent}
             eventsLog={eventsLog}
             currentStepData={currentStepData}
+            onSimulatePayment={handleSimulatePayment}
+            isSimulatingPayment={isSimulatingPayment}
           />
         </section>
 
         {/* Column 3: Metrics Panel (4 cols) */}
-        <section className="col-span-12 lg:col-span-4 h-full">
+        <section className="col-span-12 lg:col-span-4 h-full min-h-0 flex flex-col overflow-hidden">
           <MetricsPanel
             metrics={metrics}
             isRunningBaseline={isRunningBaseline}

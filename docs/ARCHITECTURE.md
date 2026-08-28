@@ -102,8 +102,8 @@ The system bifurcates intelligence into two distinct, un-bypassable layers:
   - Fully offline `SIMULATION_MODE=true` generating authentic `https://rzp.io/i/{slug}` short URLs without external dependencies.
 - Handles incoming Razorpay webhooks at `/webhook/razorpay` (`payment_link.paid`, `payment_link.cancelled`, `payment_link.expired`).
 
-### 2.7 Outcome Simulator & Baseline Runner (`app.services.outcome_simulator.py`, `app.services.baseline_runner.py`)
-- **Outcome Simulator:** Empirical probabilistic model calibrated on Indian payment method recovery rates.
+### 2.7 Outcome Model & Baseline Runner (`app.services.outcome_model.py`, `app.services.baseline_runner.py`)
+- **Outcome Model:** Empirical probabilistic model directly calibrated on published Razorpay, RBI, and NPCI payment recovery benchmarks (see [`METHODOLOGY.md`](file:///Users/pritthacker/recovery-copilot/METHODOLOGY.md)).
 - **Baseline Runner:** Implements the control benchmark (naive 3x blind immediate retry without delay, diagnosis, or nudges).
 - Mathematically proves $\ge 20-37\text{ percentage points}$ recovery rate uplift and significant incremental revenue recovery.
 

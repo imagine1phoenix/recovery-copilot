@@ -29,6 +29,7 @@ app.include_router(batch_router)
 app.include_router(audit_router)
 app.include_router(exceptions_router)
 app.include_router(webhook_router)
+app.include_router(webhook_router, prefix="/api")
 
 
 @app.get("/")

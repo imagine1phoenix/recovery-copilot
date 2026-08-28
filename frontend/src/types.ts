@@ -63,7 +63,11 @@ export interface AuditLog {
   guardrail_checks: GuardrailCheckResult;
   decision: Decision;
   razorpay_action_ref?: string | null;
+  razorpay_payment_id?: string | null;
+  webhook_verified_at?: string | null;
   payment_link_url?: string | null;
+  whatsapp_deep_link?: string | null;
+  voice_script?: string | null;
   nudge_message_sent?: string | null;
   outcome: 'RECOVERED' | 'FAILED' | 'PENDING' | 'ESCALATED';
 }

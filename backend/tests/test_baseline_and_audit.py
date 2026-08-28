@@ -45,7 +45,7 @@ def test_api_metrics_and_uplift(client):
     from app.services.decider import DeciderService
     from app.services.message_generator import MessageGenerator
     from app.services.action_executor import ActionExecutor
-    from app.services.outcome_simulator import OutcomeSimulator
+    from app.services.outcome_model import OutcomeModel
     from app.integrations.claude_client import ClaudeClient
     from app.integrations.razorpay_client import RazorpayClient
     from app.models.audit_log import AuditLog
@@ -60,7 +60,7 @@ def test_api_metrics_and_uplift(client):
     decider = DeciderService(claude_client=claude)
     msg_gen = MessageGenerator(claude_client=claude)
     executor = ActionExecutor(razorpay_client=rzp)
-    simulator = OutcomeSimulator(seed=42)
+    outcome_model = OutcomeModel(seed=42)
 
     batch = generate_batch(count=60, seed=42)
     txns = [Transaction(**t) for t in batch]
@@ -73,7 +73,7 @@ def test_api_metrics_and_uplift(client):
             decision = await decider.decide(txn, diag, g_check)
             nudge = await msg_gen.generate(txn, decision)
             exec_res = await executor.execute(txn, decision, nudge_template=nudge)
-            outcome = simulator.simulate_outcome(diag, decision)
+            outcome = outcome_model.evaluate_outcome(diag, decision)
 
             log_entry = AuditLog(
                 transaction_id=txn.transaction_id,
@@ -125,3 +125,38 @@ def test_api_metrics_and_uplift(client):
     assert single_audit["transaction_id"] == "txn_001"
     assert "diagnosis" in single_audit
     assert "decision" in single_audit
+
+
+def test_outcome_model_empirical_benchmarks():
+    from app.services.outcome_model import OutcomeModel
+    from app.models.diagnosis import Diagnosis
+    from app.models.decision import Decision
+
+    model = OutcomeModel(seed=42)
+
+    # 1. Hard declines must NEVER recover (0% probability, always ESCALATED)
+    hard_diag = Diagnosis(
+        transaction_id="txn_test_01",
+        root_cause="HARD_DECLINE_FRAUD",
+        confidence_score=0.98,
+        is_recoverable=False,
+        llm_reasoning="Fraud flag detected by issuer."
+    )
+    hard_decision = Decision(
+        transaction_id="txn_test_01",
+        action="ESCALATE_TO_EXCEPTION",
+        scheduled_delay_seconds=0,
+        nudge_channel=None,
+        nudge_tone=None,
+        nudge_language="en",
+        reasoning="Hard decline escalation.",
+        confidence=0.99
+    )
+    assert model.evaluate_outcome(hard_diag, hard_decision) == "ESCALATED"
+
+    # 2. Check empirical probabilities are configured and non-zero for soft recovery
+    assert model.RECOVERY_PROBABILITIES[("SOFT_DECLINE_INSUFFICIENT_FUNDS", "SCHEDULED_RETRY_WITH_NUDGE")] == 0.62
+    assert model.RECOVERY_PROBABILITIES[("SOFT_DECLINE_3DS_TIMEOUT", "SCHEDULED_RETRY_WITH_NUDGE")] == 0.58
+    assert model.RECOVERY_PROBABILITIES[("CHECKOUT_ABANDONMENT", "NUDGE_ONLY")] == 0.28
+    assert model.RECOVERY_PROBABILITIES[("SUBSCRIPTION_MANDATE_FAILURE", "SCHEDULED_RETRY_WITH_NUDGE")] == 0.55
+

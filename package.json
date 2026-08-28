@@ -1,0 +1,24 @@
+{
+  "name": "recovery-copilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Autonomous Failed Payment Recovery Agent for Indian Merchants",
+  "scripts": {
+    "dev": "./start.sh",
+    "start": "./start.sh",
+    "test": "npm --prefix frontend run lint && (cd backend && PYTHONPATH=. venv/bin/pytest tests/ -v)",
+    "test:frontend": "npm --prefix frontend run lint",
+    "test:backend": "cd backend && PYTHONPATH=. venv/bin/pytest tests/ -v",
+    "build:frontend": "npm --prefix frontend run build"
+  },
+  "keywords": [
+    "razorpay",
+    "fastapi",
+    "react",
+    "vite",
+    "recovery-copilot",
+    "autonomous-agent"
+  ],
+  "author": "Prit Vijay Thacker",
+  "license": "MIT"
+}

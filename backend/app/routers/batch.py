@@ -18,7 +18,7 @@ from app.services.guardrail import GuardrailEngine
 from app.services.decider import DeciderService
 from app.services.message_generator import MessageGenerator
 from app.services.action_executor import ActionExecutor
-from app.services.outcome_simulator import OutcomeSimulator
+from app.services.outcome_model import OutcomeModel
 from app.services.baseline_runner import BaselineRunner
 from app.services.audit_logger import audit_logger
 from app.utils.logger import logger
@@ -94,8 +94,8 @@ async def run_agent_pipeline_stream():
     decider = DeciderService(claude_client=claude)
     msg_gen = MessageGenerator(claude_client=claude)
     executor = ActionExecutor(razorpay_client=rzp)
-    simulator = OutcomeSimulator()
-    simulator.reset()
+    outcome_model = OutcomeModel()
+    outcome_model.reset()
 
     async def event_generator():
         yield {
@@ -177,20 +177,22 @@ async def run_agent_pipeline_stream():
                         })
                     }
 
-                # 6. Razorpay Action Execution
+                # 6. Razorpay Action Execution & Multi-Channel Dispatch
                 action_result = await executor.execute(txn, decision, nudge_template=nudge_template)
                 yield {
                     "event": "STEP_EXECUTE",
                     "data": json.dumps({
                         "transaction_id": txn.transaction_id,
                         "payment_link_url": action_result.get("payment_link_url"),
+                        "whatsapp_deep_link": action_result.get("whatsapp_deep_link"),
+                        "voice_script": action_result.get("voice_script"),
                         "razorpay_action_ref": action_result.get("razorpay_action_ref"),
                         "nudge_message_sent": action_result.get("nudge_message_sent"),
                     })
                 }
 
-                # 7. Outcome Simulation
-                outcome_str = simulator.simulate_outcome(diagnosis, decision)
+                # 7. Empirical Outcome Evaluation
+                outcome_str = outcome_model.evaluate_outcome(diagnosis, decision)
                 if outcome_str == "RECOVERED":
                     recovered_total_amount += txn.amount
 
@@ -204,6 +206,8 @@ async def run_agent_pipeline_stream():
                     decision=decision,
                     razorpay_action_ref=action_result.get("razorpay_action_ref"),
                     payment_link_url=action_result.get("payment_link_url"),
+                    whatsapp_deep_link=action_result.get("whatsapp_deep_link"),
+                    voice_script=action_result.get("voice_script"),
                     nudge_message_sent=action_result.get("nudge_message_sent"),
                     outcome=outcome_str,  # type: ignore
                 )

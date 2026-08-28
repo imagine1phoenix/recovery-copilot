@@ -121,3 +121,37 @@ export function streamAgentExecution(
     controller.abort();
   };
 }
+
+export async function simulateCustomerPayment(
+  transactionId: string,
+  paymentLinkId?: string,
+  paymentMethod = 'upi'
+): Promise<{
+  status: string;
+  message: string;
+  event: string;
+  transaction_id: string;
+  payment_id: string;
+  audit_log: AuditLog;
+  live_metrics: any;
+  total_webhooks_received: number;
+}> {
+  const res = await fetch('/webhook/simulate-payment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      transaction_id: transactionId,
+      payment_link_id: paymentLinkId,
+      payment_method: paymentMethod,
+    }),
+  });
+  if (!res.ok) throw new Error(`Webhook simulation failed: ${res.statusText}`);
+  return await res.json();
+}
+
+export async function fetchWebhookEvents(): Promise<{ count: number; events: any[] }> {
+  const res = await fetch('/webhook/razorpay/events');
+  if (!res.ok) throw new Error('Failed to fetch webhook events');
+  return await res.json();
+}
+

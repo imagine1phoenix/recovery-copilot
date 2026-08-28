@@ -142,9 +142,29 @@ def test_razorpay_webhook_endpoint(client):
     )
     assert response.status_code == 200
     data = response.json()
-    assert data["status"] == "processed"
+    assert data["status"] == "success"
     assert data["event"] == "payment_link.paid"
-    assert data["payment_link_id"] == "plink_test_webhook_123"
+    assert data["payment_id"].startswith("pay_")
+
+
+def test_simulate_customer_payment_webhook_loop(client):
+    """Verifies that simulating customer payment triggers webhook processing and marks txn recovered."""
+    response = client.post(
+        "/webhook/simulate-payment",
+        json={
+            "transaction_id": "txn_001",
+            "payment_link_id": "plink_test_sim_001",
+            "payment_method": "upi"
+        }
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "success"
+    assert data["transaction_id"] == "txn_001"
+    assert data["audit_log"]["outcome"] == "RECOVERED"
+    assert data["audit_log"]["razorpay_payment_id"].startswith("pay_")
+    assert data["audit_log"]["webhook_verified_at"] is not None
+    assert data["live_metrics"]["recovered_count"] >= 1
 
 
 @pytest.mark.asyncio

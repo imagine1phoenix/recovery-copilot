@@ -137,7 +137,8 @@
 **Acceptance Criteria:**
 - [x] Full dry run of demo script from fresh clone succeeds in under 2 minutes.
 - [x] All documentation matches actual codebase implementation.
-- [x] 23/23 unit tests pass across the entire codebase.
+- [x] Real Razorpay webhook loop with simulation and live state updates verified.
+- [x] 25/25 unit tests pass across the entire codebase.
 - **Commit:** `c2a91fd - docs(phase-7): finalize architecture guide, demo script, and hackathon documentation`
 
 ---
