@@ -11,6 +11,8 @@ import {
   ExternalLink,
   CreditCard,
   FileCode,
+  Share2,
+  PhoneCall,
 } from 'lucide-react';
 import type { AuditLog, Transaction } from '../types';
 
@@ -23,6 +25,7 @@ interface AuditTimelineProps {
 export const AuditTimeline: React.FC<AuditTimelineProps> = ({ audit, onClose }) => {
   const [copied, setCopied] = useState(false);
   const [showJson, setShowJson] = useState(false);
+  const [copiedNudge, setCopiedNudge] = useState(false);
 
   if (!audit) return null;
 
@@ -205,9 +208,45 @@ export const AuditTimeline: React.FC<AuditTimelineProps> = ({ audit, onClose }) 
                     </div>
 
                     {audit.nudge_message_sent && (
-                      <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-200 space-y-1">
-                        <div className="text-[10px] text-slate-400 font-medium">Customer Nudge Dispatched:</div>
-                        <p className="italic">"{audit.nudge_message_sent}"</p>
+                      <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-200 space-y-2">
+                        <div className="flex items-center justify-between text-[10px] text-slate-400 font-medium">
+                          <span>Customer Nudge Dispatched:</span>
+                          <div className="flex items-center gap-2">
+                            {audit.whatsapp_deep_link && (
+                              <a
+                                href={audit.whatsapp_deep_link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#25D366] hover:underline inline-flex items-center gap-1 font-bold"
+                              >
+                                <Share2 className="w-3 h-3" />
+                                <span>wa.me</span>
+                              </a>
+                            )}
+                            <button
+                              onClick={() => {
+                                navigator.clipboard.writeText(audit.nudge_message_sent || '');
+                                setCopiedNudge(true);
+                                setTimeout(() => setCopiedNudge(false), 2000);
+                              }}
+                              className="text-slate-400 hover:text-slate-200 inline-flex items-center gap-0.5 cursor-pointer"
+                            >
+                              {copiedNudge ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                              <span>{copiedNudge ? 'Copied' : 'Copy'}</span>
+                            </button>
+                          </div>
+                        </div>
+                        <p className="italic font-sans text-emerald-300/90">"{audit.nudge_message_sent}"</p>
+                      </div>
+                    )}
+
+                    {audit.voice_script && (
+                      <div className="p-2.5 rounded-lg bg-indigo-950/40 border border-indigo-500/20 text-xs text-indigo-200 space-y-1">
+                        <div className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider flex items-center gap-1">
+                          <PhoneCall className="w-3 h-3" />
+                          <span>Hinglish Voice Recovery Script</span>
+                        </div>
+                        <p className="italic font-sans text-slate-300">"{audit.voice_script}"</p>
                       </div>
                     )}
                   </div>

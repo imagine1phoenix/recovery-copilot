@@ -155,3 +155,42 @@ export async function fetchWebhookEvents(): Promise<{ count: number; events: any
   return await res.json();
 }
 
+export async function classifyPTPReply(
+  transactionId: string,
+  customerReply: string,
+  amount: number = 1499,
+  customerId: string = 'cust_101'
+): Promise<any> {
+  const res = await fetch(`${API_BASE}/ptp/classify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      transaction_id: transactionId,
+      customer_reply: customerReply,
+      amount,
+      customer_id: customerId,
+    }),
+  });
+  if (!res.ok) throw new Error('Failed to classify PTP reply');
+  return await res.json();
+}
+
+export async function fetchB2BInvoices(): Promise<any[]> {
+  const res = await fetch(`${API_BASE}/b2b/invoices`);
+  if (!res.ok) throw new Error('Failed to fetch B2B invoices');
+  return await res.json();
+}
+
+export async function generateB2BDunning(invoiceId: string, tone: string = 'formal'): Promise<any> {
+  const res = await fetch(`${API_BASE}/b2b/dunning`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      invoice_id: invoiceId,
+      tone,
+    }),
+  });
+  if (!res.ok) throw new Error('Failed to generate B2B dunning notice');
+  return await res.json();
+}
+

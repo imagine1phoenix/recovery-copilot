@@ -11,7 +11,8 @@ export interface Transaction {
   retry_count: number;
   last_retry_at: string | null;
   customer_language_pref: 'english' | 'hinglish' | 'hindi';
-  metadata: Record<string, any>;
+  customer_phone?: string;
+  metadata?: Record<string, any>;
 }
 
 export type RootCause =
@@ -108,3 +109,47 @@ export interface AgentStreamEvent {
   transaction_id?: string;
   data?: any;
 }
+
+export interface PTPClassificationResult {
+  transaction_id: string;
+  original_message: string;
+  intent:
+    | 'PROMISE_TO_PAY'
+    | 'DISPUTE_ALREADY_PAID'
+    | 'REQUEST_DISCOUNT'
+    | 'INSUFFICIENT_FUNDS_WAIT'
+    | 'WRONG_NUMBER'
+    | 'CANCEL_ORDER'
+    | 'UNKNOWN';
+  promised_datetime_description?: string | null;
+  scheduled_resume_delay_seconds: number;
+  sentiment: 'cooperative' | 'neutral' | 'frustrated';
+  recommended_action:
+    | 'PAUSE_AND_SCHEDULE_PTP'
+    | 'TRIGGER_UTR_RECONCILIATION'
+    | 'OFFER_MERCHANT_DISCOUNT'
+    | 'ESCALATE_TO_HUMAN'
+    | 'CANCEL_AND_ARCHIVE';
+  llm_reasoning: string;
+  confidence_score: number;
+}
+
+export interface B2BInvoice {
+  invoice_id: string;
+  company_name: string;
+  gstin: string;
+  contact_person: string;
+  contact_phone: string;
+  contact_email: string;
+  amount: number;
+  base_amount: number;
+  gst_amount: number;
+  tds_rate_pct: number;
+  days_overdue: number;
+  payment_terms: 'Net-15' | 'Net-30' | 'Net-45' | 'Net-60';
+  ageing_bucket: '1-15 Days' | '16-30 Days' | '31-60 Days' | '60+ Days';
+  status: 'overdue' | 'reminded' | 'ptp_promised' | 'paid' | 'disputed';
+  payment_link_url?: string;
+  last_reminder_sent_at?: string;
+}
+

@@ -24,12 +24,15 @@ from app.routers.batch import router as batch_router
 from app.routers.audit import router as audit_router
 from app.routers.exceptions import router as exceptions_router
 from app.routers.webhook import router as webhook_router
+from app.routers.extensions import router as extensions_router
 
 app.include_router(batch_router)
 app.include_router(audit_router)
 app.include_router(exceptions_router)
 app.include_router(webhook_router)
 app.include_router(webhook_router, prefix="/api")
+app.include_router(extensions_router, prefix="/api")
+app.include_router(extensions_router)
 
 
 @app.get("/")

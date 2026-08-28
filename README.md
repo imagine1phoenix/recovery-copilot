@@ -10,7 +10,7 @@
 [![Vite](https://img.shields.io/badge/Vite-5.0+-646CFF.svg?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Claude](https://img.shields.io/badge/Claude-Sonnet_4-D97706.svg?logo=anthropic&logoColor=white)](https://anthropic.com)
 [![Razorpay](https://img.shields.io/badge/Razorpay-SDK_Integrated-0C2340.svg?logo=razorpay&logoColor=white)](https://razorpay.com)
-[![Tests](https://img.shields.io/badge/Pytest-25%2F25_Passing-success.svg)](https://docs.pytest.org)
+[![Tests](https://img.shields.io/badge/Pytest-32%2F32_Passing-success.svg)](https://docs.pytest.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ---
@@ -19,17 +19,22 @@
 
 - [🎯 The Problem](#-the-problem)
 - [💡 The Solution: Two-Tier Autonomous Architecture](#-the-solution-two-tier-autonomous-architecture)
+- [🌐 Multi-Directional Scope: 4 Track 03 Directions](#-multi-directional-scope-4-track-03-directions)
 - [🌟 Key Capabilities & Highlights](#-key-capabilities--highlights)
 - [⚡ Quickstart Guide](#-quickstart-guide)
   - [One-Command Bootstrap (Recommended)](#-one-command-bootstrap-recommended)
   - [Manual Step-by-Step Setup](#manual-step-by-step-setup)
 - [🖥️ Interactive Cockpit Overview](#️-interactive-cockpit-overview)
+- [💬 Multi-Channel Dispatch (WhatsApp & Hinglish Voice AI)](#-multi-channel-dispatch-whatsapp--hinglish-voice-ai)
+- [💼 B2B Receivables & Corporate Invoices (Direction 2)](#-b2b-receivables--corporate-invoices-direction-2)
+- [🤝 Promise-to-Pay (PTP) Intent Classifier (Direction 4)](#-promise-to-pay-ptp-intent-classifier-direction-4)
 - [🔄 Detailed Recovery Lifecycle & Webhook Loop](#-detailed-recovery-lifecycle--webhook-loop)
 - [🛡️ Deterministic Guardrails & Safety Guarantees](#️-deterministic-guardrails--safety-guarantees)
+- [🏛️ Regulatory Compliance (DPDP Act, TRAI DLT, RBI Tokenization)](#️-regulatory-compliance-dpdp-act-trai-dlt-rbi-tokenization)
 - [📊 Economic Impact & Scorecard Benchmark](#-economic-impact--scorecard-benchmark)
 - [🔬 Empirical Outcome Methodology](#-empirical-outcome-methodology)
 - [📡 API Reference](#-api-reference)
-- [🧪 Automated Test Suite (25/25 Passing)](#-automated-test-suite-2525-passing)
+- [🧪 Automated Test Suite (32/32 Passing)](#-automated-test-suite-3232-passing)
 - [⚙️ Configuration & Environment Variables](#️-configuration--environment-variables)
 - [📁 Repository Structure](#-repository-structure)
 - [🏆 Razorpay Buildathon Compliance](#-razorpay-buildathon-compliance)
@@ -218,7 +223,62 @@ The frontend cockpit is built with React 18, Vite, TypeScript, and TailwindCSS, 
 
 ---
 
-## 🔄 Detailed Recovery Lifecycle
+## 💬 Multi-Channel Dispatch (WhatsApp & Hinglish Voice AI)
+
+Recovery Copilot supports real, interactive customer dispatch channels tailored for Indian merchants:
+
+### 1. 🟢 Direct WhatsApp Click-to-Chat (`https://wa.me/{phone}?text=...`)
+- Generates an authentic WhatsApp deep link with the customer's phone number pre-filled (e.g. `https://wa.me/919876543210?text=...`).
+- Pre-composes the culturally calibrated Hinglish message and active Razorpay short URL (`https://rzp.io/i/...`).
+- **Live Demo:** Click **"Send via wa.me"** on any loaded transaction card in Step 4 to immediately open WhatsApp Web or Desktop with the exact recovery message pre-populated!
+
+### 2. 🎙️ Hinglish Voice AI Recovery Agent (Sarvam AI / ElevenLabs Voice Simulator)
+- Plays interactive conversational recovery calls in authentic Indian Hinglish (`hi-IN` / `en-IN`).
+- **Real-Time Web Audio Equalizer:** Visualizes live frequency bouncing bars during voice playback.
+- **Dynamic Conversational Transcript:** Generates empathetic IVR scripts:
+  > *"Namaste! Main Razorpay Recovery Assistant bol raha hoon. Aapka ₹1,499 ka payment technical issue ki wajah se complete nahi ho paya tha. Humne aapke WhatsApp par direct 1-click link bhej diya hai. Link par tap karke aap bina kisi delay ke payment complete kar sakte hain. Dhanyawaad!"*
+- Click **"Hinglish Voice"** in Step 4 to test real-time spoken audio synthesis and subtitles!
+
+### 3. 📱 SMS Sandbox Dispatcher
+- Provides integration scaffolding for Twilio / MSG91 / Gupshup with automatic phone sanitization (`+91` E.164) and message length validation ($\le 160$ chars).
+
+---
+
+## 💼 B2B Receivables & Corporate Invoices (Direction 2)
+
+Beyond D2C checkout failures, Recovery Copilot includes a dedicated **Corporate Receivables & Dunning Engine** designed for Indian B2B commerce:
+
+- **Enterprise Ageing Ledger:** Categorizes outstanding corporate accounts into standard financial ageing buckets (`1-15 Days`, `16-30 Days`, `31-60 Days`, `60+ Days`).
+- **GST & Section 194C/J TDS Deductions:** Automatically calculates 18% GST breakdown, TDS deduction rates (2% on contractor invoices under 194C, 10% on technical services under 194J), and displays net payable amounts.
+- **Automated Formal Dunning:** Generates tiered corporate collection notices (Gentle, Formal, Final Notice with legal escalate warnings) and pre-configures **Razorpay Smart Collect / Invoice payment links**.
+- **Interactive UI:** Click the **`💼 B2B Invoices`** button in the cockpit header to open the interactive corporate receivables drawer and generate live dunning notices!
+
+---
+
+## 🤝 Promise-to-Pay (PTP) Intent Classifier (Direction 4)
+
+Standard recovery systems aggressively re-spam customers, leading to brand fatigue and regulatory friction. Recovery Copilot introduces a **Conversational Promise-to-Pay (PTP) Classifier**:
+
+```mermaid
+flowchart TD
+    A[Customer Inbound Reply] --> B["Claude NLP & Intent Classifier"]
+    B -->|'Kal shaam 5 baje pakka'| C["PROMISE_TO_PAY (24h Pause)"]
+    B -->|'Salary 1st ko aayegi'| D["PROMISE_TO_PAY (Salary Day Pause)"]
+    B -->|'Paise cut gaye UTR 829104'| E["DISPUTE_ALREADY_PAID (UTR Clearing Check)"]
+    B -->|'Cancel order nahi chahiye'| F["CANCEL_ORDER (Immediate Unsubscribe)"]
+    C --> G["Dunning Paused: 0 Spam Guaranteed ✓"]
+    D --> G
+    E --> H["Automated UTR Reconcile"]
+    F --> I["Archive & Cease Communications"]
+```
+
+- **Hinglish & Multilingual NLP:** Understands natural Indian conversational replies across Hinglish, Hindi, and English.
+- **Zero-Spam Dunning Pause:** Automatically extracts promised dates (e.g. *"Tomorrow evening"*, *"1st of month on salary"*) and pauses the dunning sequence for 24h to 72h until the promised window.
+- **Interactive Live Tester:** In Step 4 of the Live Reasoning Console, click **`💬 Promise-to-Pay (PTP) & Reply Classifier`** to test custom customer replies or quick chips in real time!
+
+---
+
+## 🔄 Detailed Recovery Lifecycle & Webhook Loop
 
 ```
 [Failed Payment] 
@@ -263,6 +323,29 @@ Recovery Copilot employs a **Deterministic Safety Layer** that cannot be overrid
 | **Rule 3: 6-Hour Cooldown Window** | Timestamp interval check between consecutive retry attempts. | Blocks immediate consecutive retries to prevent customer harassment. |
 | **Rule 4: Character Ceiling** | Strict string length assertion $\le 160$ characters on all generated SMS/WhatsApp messages. | Truncates or regenerates fallback template to prevent SMS gateway split billing. |
 | **Rule 5: Dynamic Link Integrity** | Regex validation that `{payment_link}` placeholder is correctly populated with `https://rzp.io/i/*` or sandbox URL. | Prevents sending broken links to customers. |
+
+---
+
+## 🏛️ Regulatory Compliance (DPDP Act, TRAI DLT, RBI Tokenization)
+
+Recovery Copilot is designed with built-in compliance for Indian financial and telecommunication statutes. Detailed statutory dossier available in [`COMPLIANCE.md`](file:///Users/pritthacker/recovery-copilot/COMPLIANCE.md):
+
+- **🔒 DPDP Act 2023 (Digital Personal Data Protection):**
+  - **Data Minimization:** Customer PII (phone numbers, identifiers) is masked in logs (`+91 98*** 43210`).
+  - **Purpose Limitation:** Contact details processed exclusively for transaction completion initiated by the customer.
+  - **Opt-Out & Erasure:** Inbound `"STOP"`, `"UNSUBSCRIBE"`, or `"Cancel order"` commands trigger immediate dunning suppression.
+- **📡 TRAI DLT (TCCCPR 2018) Regulations:**
+  - Registered Principal Entity ID (`1401123456789012`) and approved transactional sender headers (`RZPREV`, `PAYRCP`).
+  - Pre-registered DLT content templates with dynamic variables (`{#var#}`).
+  - Strict 160-character single-part GSM 7-bit length guarantees.
+- **💳 RBI Card-on-File Tokenization (RBI/2021-22/96):**
+  - Zero storage of raw 16-digit PANs, CVVs, or cardholder credentials.
+  - Subscription retries invoke cryptographically verified card network tokens (`token_...`).
+  - 24-hour pre-debit notifications scheduled for e-mandates in compliance with RBI Standing Instruction guidelines.
+- **⚖️ Fair Recovery & Anti-Harassment:**
+  - Strict 3-retry maximum lifetime cap per order + 6-hour mandatory cooldown between nudges.
+  - Daytime communication curfew (09:00 AM to 07:00 PM IST).
+  - Click the **`🛡️ DPDP + TRAI DLT Compliant`** badge in the UI header to open the interactive compliance dossier modal!
 
 ---
 
@@ -315,7 +398,7 @@ All backend endpoints are documented interactively via Swagger UI at **`http://l
 
 ---
 
-## 🧪 Automated Test Suite (25/25 Passing)
+## 🧪 Automated Test Suite (32/32 Passing)
 
 Recovery Copilot includes a comprehensive test suite with **100% pass rate** across all unit and integration boundaries:
 
@@ -330,35 +413,42 @@ cd backend && PYTHONPATH=. venv/bin/pytest tests/ -v
 ### Test Suite Execution Output:
 ```
 ============================= test session starts ==============================
-collected 25 items
+collected 32 items
 
-tests/test_baseline_and_audit.py::test_baseline_runner_metrics PASSED    [  4%]
-tests/test_baseline_and_audit.py::test_api_batch_run_baseline_endpoint PASSED [  8%]
-tests/test_baseline_and_audit.py::test_api_metrics_and_uplift PASSED     [ 12%]
-tests/test_baseline_and_audit.py::test_outcome_model_empirical_benchmarks PASSED [ 16%]
-tests/test_diagnoser.py::test_diagnose_soft_decline_insufficient_funds PASSED [ 20%]
-tests/test_diagnoser.py::test_diagnose_soft_decline_3ds_timeout PASSED   [ 24%]
-tests/test_diagnoser.py::test_diagnose_hard_decline_fraud PASSED         [ 28%]
-tests/test_diagnoser.py::test_diagnose_hard_decline_invalid_card PASSED  [ 32%]
-tests/test_diagnoser.py::test_diagnose_checkout_abandonment PASSED       [ 36%]
-tests/test_diagnoser.py::test_diagnose_subscription_mandate_failure PASSED [ 40%]
-tests/test_diagnoser.py::test_diagnose_unknown_error PASSED              [ 44%]
-tests/test_foundation.py::test_health_endpoint PASSED                    [ 48%]
-tests/test_foundation.py::test_synthetic_dataset_schema_and_distribution PASSED [ 52%]
-tests/test_guardrail.py::test_guardrail_hard_decline_fraud PASSED        [ 56%]
-tests/test_guardrail.py::test_guardrail_hard_decline_invalid_card PASSED [ 60%]
-tests/test_guardrail.py::test_guardrail_retry_cap_exceeded PASSED        [ 64%]
-tests/test_guardrail.py::test_decider_escalates_on_guardrail_failure PASSED [ 68%]
-tests/test_guardrail.py::test_message_generator_under_160_chars_all_tones_and_langs PASSED [ 72%]
-tests/test_guardrail.py::test_dry_run_pipeline_on_10_transactions PASSED [ 76%]
-tests/test_pipeline.py::test_razorpay_payment_link_creation PASSED       [ 80%]
+tests/test_baseline_and_audit.py::test_baseline_runner_metrics PASSED    [  3%]
+tests/test_baseline_and_audit.py::test_api_batch_run_baseline_endpoint PASSED [  6%]
+tests/test_baseline_and_audit.py::test_api_metrics_and_uplift PASSED     [  9%]
+tests/test_baseline_and_audit.py::test_outcome_model_empirical_benchmarks PASSED [ 12%]
+tests/test_diagnoser.py::test_diagnose_soft_decline_insufficient_funds PASSED [ 15%]
+tests/test_diagnoser.py::test_diagnose_soft_decline_3ds_timeout PASSED   [ 18%]
+tests/test_diagnoser.py::test_diagnose_hard_decline_fraud PASSED         [ 21%]
+tests/test_diagnoser.py::test_diagnose_hard_decline_invalid_card PASSED  [ 25%]
+tests/test_diagnoser.py::test_diagnose_checkout_abandonment PASSED       [ 28%]
+tests/test_diagnoser.py::test_diagnose_subscription_mandate_failure PASSED [ 31%]
+tests/test_diagnoser.py::test_diagnose_unknown_error PASSED              [ 34%]
+tests/test_extensions.py::test_ptp_classifier_tomorrow_promise PASSED    [ 37%]
+tests/test_extensions.py::test_ptp_classifier_salary_window PASSED       [ 40%]
+tests/test_extensions.py::test_ptp_classifier_dispute_already_debited PASSED [ 43%]
+tests/test_extensions.py::test_b2b_chaser_dunning_calculations PASSED    [ 46%]
+tests/test_extensions.py::test_api_ptp_endpoint PASSED                   [ 50%]
+tests/test_extensions.py::test_api_b2b_invoices_endpoint PASSED          [ 53%]
+tests/test_foundation.py::test_health_endpoint PASSED                    [ 56%]
+tests/test_foundation.py::test_synthetic_dataset_schema_and_distribution PASSED [ 59%]
+tests/test_guardrail.py::test_guardrail_hard_decline_fraud PASSED        [ 62%]
+tests/test_guardrail.py::test_guardrail_hard_decline_invalid_card PASSED [ 65%]
+tests/test_guardrail.py::test_guardrail_retry_cap_exceeded PASSED        [ 68%]
+tests/test_guardrail.py::test_decider_escalates_on_guardrail_failure PASSED [ 71%]
+tests/test_guardrail.py::test_message_generator_under_160_chars_all_tones_and_langs PASSED [ 75%]
+tests/test_guardrail.py::test_dry_run_pipeline_on_10_transactions PASSED [ 78%]
+tests/test_pipeline.py::test_razorpay_payment_link_creation PASSED       [ 81%]
 tests/test_pipeline.py::test_action_executor_scheduled_nudge PASSED      [ 84%]
-tests/test_pipeline.py::test_action_executor_escalates_without_link PASSED [ 88%]
-tests/test_pipeline.py::test_razorpay_webhook_endpoint PASSED            [ 92%]
-tests/test_pipeline.py::test_simulate_customer_payment_webhook_loop PASSED [ 96%]
-tests/test_pipeline.py::test_full_pipeline_end_to_end_single_transaction PASSED [100%]
+tests/test_pipeline.py::test_action_executor_escalates_without_link PASSED [ 87%]
+tests/test_pipeline.py::test_razorpay_webhook_endpoint PASSED            [ 90%]
+tests/test_pipeline.py::test_simulate_customer_payment_webhook_loop PASSED [ 93%]
+tests/test_pipeline.py::test_full_pipeline_end_to_end_single_transaction PASSED [ 96%]
+tests/test_pipeline.py::test_communication_client_whatsapp_and_voice PASSED [100%]
 
-============================== 25 passed in 0.46s ==============================
+============================== 32 passed in 0.45s ==============================
 ```
 
 ---

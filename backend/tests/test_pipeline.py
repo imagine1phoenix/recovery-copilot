@@ -223,3 +223,49 @@ async def test_full_pipeline_end_to_end_single_transaction():
     assert exec_res["razorpay_action_ref"].startswith("plink_")
     assert exec_res["payment_link_url"].startswith("https://rzp.io/i/")
     assert "https://rzp.io/i/" in exec_res["nudge_message_sent"]
+    assert exec_res["whatsapp_deep_link"].startswith("https://wa.me/919876543299?text=")
+    assert "Namaste" in exec_res["voice_script"]
+
+
+def test_communication_client_whatsapp_and_voice():
+    from app.integrations.communication_client import CommunicationClient
+
+    comm = CommunicationClient()
+    phone = "+91 98765 43210"
+    msg = "Aapka ₹1,499 ka payment pending hai: https://rzp.io/i/test"
+
+    wa_link = comm.generate_whatsapp_deep_link(phone, msg)
+    assert wa_link.startswith("https://wa.me/919876543210?text=")
+    assert "919876543210" in wa_link
+    assert "rzp.io" in wa_link
+
+    txn = Transaction(
+        transaction_id="txn_comm_01",
+        amount=1499.0,
+        currency="INR",
+        raw_gateway_message="NPCI_RESP_U30: Low balance",
+        customer_id="cust_comm_01",
+        customer_phone="+919876543210",
+        customer_language_pref="hinglish",
+        timestamp=datetime.now(timezone.utc),
+        channel="checkout",
+        prior_response_pattern="responsive",
+        retry_count=0,
+        status="failed",
+    )
+
+    dec = Decision(
+        transaction_id="txn_comm_01",
+        action="SCHEDULED_RETRY_WITH_NUDGE",
+        scheduled_delay_seconds=3600,
+        nudge_channel="whatsapp_sim",
+        nudge_language="hinglish",
+        nudge_tone="gentle",
+        reasoning="Test gentle nudge",
+        confidence=0.9,
+    )
+
+    voice_script = comm.generate_hinglish_voice_script(txn, dec, payment_link_url="https://rzp.io/i/test")
+    assert "Namaste" in voice_script
+    assert "1,499" in voice_script
+    assert "WhatsApp" in voice_script

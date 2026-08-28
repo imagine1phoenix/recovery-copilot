@@ -138,7 +138,11 @@
 - [x] Full dry run of demo script from fresh clone succeeds in under 2 minutes.
 - [x] All documentation matches actual codebase implementation.
 - [x] Real Razorpay webhook loop with simulation and live state updates verified.
-- [x] 25/25 unit tests pass across the entire codebase.
+- [x] Multi-channel dispatch (WhatsApp Click-to-Chat `wa.me` deep links + Hinglish Voice AI Agent with audio player) verified.
+- [x] B2B Receivables & Corporate Invoice Dunning Module (Direction 2) with GST/TDS calculation verified.
+- [x] Conversational Promise-to-Pay (PTP) Intent Classifier & Dunning Pause Scheduler (Direction 4) verified.
+- [x] Comprehensive DPDP Act 2023, TRAI DLT, and RBI Tokenization Compliance Framework (`COMPLIANCE.md` + UI interactive modal).
+- [x] 32/32 unit & integration tests pass across the entire codebase.
 - **Commit:** `c2a91fd - docs(phase-7): finalize architecture guide, demo script, and hackathon documentation`
 
 ---

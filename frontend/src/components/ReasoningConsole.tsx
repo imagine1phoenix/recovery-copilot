@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Cpu,
   ShieldCheck,
@@ -16,8 +16,17 @@ import {
   CreditCard,
   Radio,
   CheckCheck,
+  Phone,
+  PhoneCall,
+  Copy,
+  Check,
+  VolumeX,
+  Share2,
+  Calendar,
+  MessageCircle,
 } from 'lucide-react';
-import type { Transaction, AuditLog } from '../types';
+import type { Transaction, AuditLog, PTPClassificationResult } from '../types';
+import { classifyPTPReply } from '../api';
 
 interface ReasoningConsoleProps {
   activeTxn: Transaction | null;
@@ -39,18 +48,114 @@ export const ReasoningConsole: React.FC<ReasoningConsoleProps> = ({
   isSimulatingPayment = false,
 }) => {
   const terminalEndRef = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
+  const [isPlayingVoice, setIsPlayingVoice] = useState(false);
+  const [showVoiceDrawer, setShowVoiceDrawer] = useState(false);
+  const [showPTPSimulator, setShowPTPSimulator] = useState(false);
+  const [customReply, setCustomReply] = useState('');
+  const [ptpResult, setPtpResult] = useState<PTPClassificationResult | null>(null);
+  const [isClassifyingPTP, setIsClassifyingPTP] = useState(false);
 
   useEffect(() => {
     terminalEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [eventsLog]);
+
+  useEffect(() => {
+    // Stop voice and reset PTP when switching transactions
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsPlayingVoice(false);
+    setShowVoiceDrawer(false);
+    setPtpResult(null);
+    setCustomReply('');
+  }, [activeTxn?.transaction_id]);
 
   const diagnosis = activeAudit?.diagnosis || currentStepData?.diagnosis;
   const guardrailChecks = activeAudit?.guardrail_checks || currentStepData?.guardrail_checks;
   const decision = activeAudit?.decision || currentStepData?.decision;
   const messageSent = activeAudit?.nudge_message_sent || currentStepData?.nudge_message_sent;
   const paymentLinkUrl = activeAudit?.payment_link_url || currentStepData?.payment_link_url;
-
   const isRecovered = activeAudit?.outcome === 'RECOVERED';
+
+  const voiceScript =
+    activeAudit?.voice_script ||
+    currentStepData?.voice_script ||
+    (activeTxn
+      ? `Namaste! Main Razorpay Recovery Assistant bol raha hoon. Aapka ₹${activeTxn.amount.toLocaleString('en-IN')} ka payment technical issue ki wajah se complete nahi ho paya tha. Humne aapke WhatsApp number par direct 1-click Razorpay link bhej diya hai. Link par tap karke aap bina kisi delay ke payment complete kar sakte hain. Dhanyawaad!`
+      : '');
+
+  const handleCopyMessage = () => {
+    if (messageSent) {
+      navigator.clipboard.writeText(messageSent);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleOpenWhatsApp = () => {
+    if (!activeTxn || !messageSent) return;
+    const rawPhone = activeTxn.customer_phone || '9876543210';
+    let cleanPhone = rawPhone.replace(/[^\d]/g, '');
+    if (cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
+    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageSent)}`;
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handlePlayVoice = () => {
+    if (!('speechSynthesis' in window)) {
+      alert('Web Speech API is not supported in this browser.');
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    setShowVoiceDrawer(true);
+
+    const utterance = new SpeechSynthesisUtterance(voiceScript);
+    const voices = window.speechSynthesis.getVoices();
+    const indianVoice = voices.find(
+      (v) =>
+        v.lang.includes('hi') ||
+        v.lang.includes('IN') ||
+        v.name.toLowerCase().includes('india') ||
+        v.name.toLowerCase().includes('hindi')
+    );
+    if (indianVoice) utterance.voice = indianVoice;
+    utterance.rate = 0.95;
+    utterance.pitch = 1.05;
+
+    utterance.onstart = () => setIsPlayingVoice(true);
+    utterance.onend = () => setIsPlayingVoice(false);
+    utterance.onerror = () => setIsPlayingVoice(false);
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const handleStopVoice = () => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsPlayingVoice(false);
+  };
+
+  const handleClassifyPTP = async (replyText?: string) => {
+    const text = replyText || customReply;
+    if (!text.trim() || !activeTxn) return;
+    try {
+      setIsClassifyingPTP(true);
+      const result = await classifyPTPReply(
+        activeTxn.transaction_id,
+        text,
+        activeTxn.amount,
+        activeTxn.customer_id
+      );
+      setPtpResult(result);
+      setIsClassifyingPTP(false);
+    } catch (e) {
+      setIsClassifyingPTP(false);
+      console.error(e);
+    }
+  };
 
   return (
     <div className="glass-panel rounded-2xl flex flex-col h-full min-h-0 overflow-hidden border border-slate-800/80 bg-slate-900/60 backdrop-blur-xl shadow-2xl">
@@ -118,7 +223,9 @@ export const ReasoningConsole: React.FC<ReasoningConsoleProps> = ({
                 </div>
               </div>
               <div className="text-right">
-                <span className="text-[11px] text-slate-400 block font-mono">Language: {activeTxn.customer_language_pref}</span>
+                <span className="text-[11px] text-slate-400 block font-mono">
+                  Phone: {activeTxn.customer_phone}
+                </span>
                 <span className="text-[11px] text-slate-400 block font-mono">Attempts: {activeTxn.retry_count}/3</span>
               </div>
             </div>
@@ -276,14 +383,14 @@ export const ReasoningConsole: React.FC<ReasoningConsoleProps> = ({
               </div>
             )}
 
-            {/* Step 4: Simulated Notification Preview (WhatsApp / SMS) */}
+            {/* Step 4: Multi-Channel Dispatch (WhatsApp + Hinglish Voice AI) */}
             {messageSent && (
-              <div className="p-3.5 rounded-xl bg-slate-950/50 border border-emerald-500/30 space-y-2.5">
+              <div className="p-3.5 rounded-xl bg-slate-950/50 border border-emerald-500/30 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <MessageSquare className="w-4 h-4 text-emerald-400" />
                     <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
-                      Step 4: Simulated Indian Customer Nudge
+                      Step 4: Multi-Channel Dispatch (WhatsApp & Voice)
                     </span>
                   </div>
                   <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
@@ -291,28 +398,257 @@ export const ReasoningConsole: React.FC<ReasoningConsoleProps> = ({
                   </span>
                 </div>
 
-                {/* Simulated Chat Bubble */}
-                <div className="p-3 rounded-2xl bg-[#064E3B]/40 border border-emerald-500/30 text-emerald-100 text-xs shadow-inner space-y-2">
-                  <div className="flex items-center justify-between text-[10px] text-emerald-300/70 border-b border-emerald-500/20 pb-1 font-mono">
-                    <span>Razorpay Recovery Copilot</span>
-                    <span>Simulated WhatsApp / SMS</span>
+                {/* WhatsApp Chat Bubble */}
+                <div className="p-3.5 rounded-2xl bg-[#064E3B]/40 border border-emerald-500/30 text-emerald-100 text-xs shadow-inner space-y-2.5">
+                  <div className="flex items-center justify-between text-[10px] text-emerald-300/80 border-b border-emerald-500/20 pb-1.5 font-mono">
+                    <span className="flex items-center gap-1">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
+                      Razorpay Recovery WhatsApp
+                    </span>
+                    <span>To: {activeTxn.customer_phone}</span>
                   </div>
-                  <p className="leading-relaxed whitespace-pre-wrap">{messageSent}</p>
+                  <p className="leading-relaxed whitespace-pre-wrap font-sans">{messageSent}</p>
 
                   {paymentLinkUrl && (
-                    <a
-                      href={paymentLinkUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-md shadow-emerald-900/40 mt-1"
+                    <div className="pt-1 flex items-center gap-2">
+                      <a
+                        href={paymentLinkUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-md shadow-emerald-900/40"
+                      >
+                        <span>Pay Securely via Razorpay</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  )}
+                </div>
+
+                {/* Interactive Multi-Channel Action Toolbar */}
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  {/* 1. Real WhatsApp Click-to-Chat Deep Link */}
+                  <button
+                    onClick={handleOpenWhatsApp}
+                    id="open-whatsapp-deeplink-btn"
+                    className="p-2 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/35 text-[#25D366] text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm hover:scale-[1.02]"
+                    title="Opens WhatsApp Web or App with pre-filled customer message and payment link"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Send via wa.me</span>
+                  </button>
+
+                  {/* 2. Copy Message */}
+                  <button
+                    onClick={handleCopyMessage}
+                    id="copy-nudge-btn"
+                    className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 text-slate-200 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="text-emerald-400">Copied! ✓</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-slate-400" />
+                        <span>Copy Nudge</span>
+                      </>
+                    )}
+                  </button>
+
+                  {/* 3. Play Hinglish Voice Call */}
+                  <button
+                    onClick={isPlayingVoice ? handleStopVoice : handlePlayVoice}
+                    id="play-voice-call-btn"
+                    className={`p-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm hover:scale-[1.02] ${
+                      isPlayingVoice
+                        ? 'bg-purple-950/60 border-purple-500/60 text-purple-300 ring-1 ring-purple-500/50'
+                        : 'bg-indigo-950/40 hover:bg-indigo-900/40 border-indigo-500/35 text-indigo-300'
+                    }`}
+                    title="Plays interactive conversational Hinglish voice recovery call with audio equalizer"
+                  >
+                    {isPlayingVoice ? (
+                      <>
+                        <VolumeX className="w-3.5 h-3.5 text-purple-400 animate-pulse" />
+                        <span>Stop Voice</span>
+                      </>
+                    ) : (
+                      <>
+                        <PhoneCall className="w-3.5 h-3.5 text-indigo-400" />
+                        <span>Hinglish Voice</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Hinglish Voice Call Audio Equalizer & Transcript Drawer */}
+                {showVoiceDrawer && (
+                  <div className="p-3 rounded-xl bg-indigo-950/30 border border-indigo-500/30 space-y-2.5 animate-fade-in">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-lg bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+                          <Phone className="w-3 h-3" />
+                        </div>
+                        <div>
+                          <div className="text-[11px] font-bold text-indigo-200">
+                            Hinglish AI Voice Recovery Assistant
+                          </div>
+                          <div className="text-[9px] text-slate-400 font-mono">
+                            Sarvam AI / ElevenLabs Voice Agent Simulator
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Equalizer Frequency Bars */}
+                      <div className="flex items-center gap-1 h-5">
+                        {[40, 80, 60, 100, 75, 45, 90, 50].map((h, i) => (
+                          <span
+                            key={i}
+                            className={`w-1 rounded-full bg-indigo-400 transition-all duration-300 ${
+                              isPlayingVoice ? 'animate-pulse' : 'opacity-40'
+                            }`}
+                            style={{
+                              height: isPlayingVoice ? `${h}%` : '25%',
+                              animationDelay: `${i * 120}ms`,
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Live Transcript Subtitles */}
+                    <div className="p-2.5 rounded-lg bg-slate-950/70 border border-indigo-500/20 text-[11px] text-slate-200 font-sans italic leading-relaxed">
+                      "{voiceScript}"
+                    </div>
+
+                    <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
+                      <span className="flex items-center gap-1 font-mono">
+                        <span className={`w-1.5 h-1.5 rounded-full ${isPlayingVoice ? 'bg-emerald-400 animate-ping' : 'bg-slate-500'}`} />
+                        {isPlayingVoice ? 'Speaking in real-time (hi-IN / en-IN)...' : 'Call audio finished'}
+                      </span>
+                      {isPlayingVoice && (
+                        <button
+                          onClick={handleStopVoice}
+                          className="text-red-400 hover:text-red-300 font-semibold cursor-pointer"
+                        >
+                          End Call
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Promise-to-Pay (PTP) & Inbound Customer Reply Classifier (Direction 4) */}
+                <div className="pt-2 border-t border-slate-800/80 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <button
+                      onClick={() => setShowPTPSimulator(!showPTPSimulator)}
+                      className="text-[11px] font-bold text-slate-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
                     >
-                      <span>Pay Securely via Razorpay</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
+                      <MessageCircle className="w-3.5 h-3.5 text-blue-400" />
+                      <span>Promise-to-Pay (PTP) & Reply Classifier</span>
+                      <span className="text-[9px] font-mono px-1.5 py-0.2 bg-blue-500/20 text-blue-300 rounded border border-blue-500/30">
+                        {showPTPSimulator ? 'Hide' : 'Test Replies'}
+                      </span>
+                    </button>
+                    <span className="text-[10px] text-slate-500 font-mono">Track 03 Direction 4</span>
+                  </div>
+
+                  {showPTPSimulator && (
+                    <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5 animate-fade-in">
+                      <div className="text-[10px] text-slate-400 font-semibold">
+                        Simulate Indian Customer Reply (Hinglish/Hindi/English):
+                      </div>
+
+                      {/* Quick Prompt Chips */}
+                      <div className="flex flex-wrap gap-1.5 text-[10px]">
+                        {[
+                          'Kal shaam 5 baje pakka pay kar dunga',
+                          'Salary 1st ko aayegi tab link bhejna please',
+                          'Account se paise cut gaye hain, UTR 829104 check karo',
+                          'Cancel kar do abhi nahi chahiye',
+                        ].map((chip, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => {
+                              setCustomReply(chip);
+                              handleClassifyPTP(chip);
+                            }}
+                            className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition-all cursor-pointer text-left"
+                          >
+                            "{chip}"
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Custom Input */}
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={customReply}
+                          onChange={(e) => setCustomReply(e.target.value)}
+                          placeholder="Type or edit customer response..."
+                          className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 font-sans"
+                        />
+                        <button
+                          onClick={() => handleClassifyPTP()}
+                          disabled={isClassifyingPTP || !customReply.trim()}
+                          className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold text-xs cursor-pointer flex items-center gap-1"
+                        >
+                          {isClassifyingPTP ? 'Parsing...' : 'Classify'}
+                        </button>
+                      </div>
+
+                      {/* Structured PTP Result Card */}
+                      {ptpResult && (
+                        <div className="p-3 rounded-xl bg-slate-950 border border-blue-500/40 space-y-2 animate-fade-in">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-1.5">
+                              <Calendar className="w-3.5 h-3.5 text-blue-400" />
+                              <span className="text-xs font-mono font-bold text-blue-300">
+                                {ptpResult.intent}
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                              {(ptpResult.confidence_score * 100).toFixed(0)}% Confidence
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                            <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                              <div className="text-[9px] text-slate-400 uppercase">Promised Target</div>
+                              <div className="text-slate-200 font-semibold truncate">
+                                {ptpResult.promised_datetime_description || 'Immediate Resolution'}
+                              </div>
+                            </div>
+                            <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                              <div className="text-[9px] text-slate-400 uppercase">Action Protocol</div>
+                              <div className="text-emerald-400 font-semibold truncate">
+                                {ptpResult.recommended_action}
+                              </div>
+                            </div>
+                          </div>
+
+                          <p className="text-[11px] text-slate-300 italic bg-slate-900/60 p-2 rounded-lg border border-slate-800">
+                            "{ptpResult.llm_reasoning}"
+                          </p>
+
+                          <div className="text-[10px] text-emerald-400 flex items-center gap-1 font-mono">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>
+                              {ptpResult.scheduled_resume_delay_seconds > 0
+                                ? `Dunning sequence paused for ${ptpResult.scheduled_resume_delay_seconds / 3600}h (0 Spam Policy)`
+                                : 'Immediate reconciliation / dispute queue triggered'}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
             )}
+
 
             {/* Step 5: Webhook Confirmation & Loop Closure */}
             <div className="p-3.5 rounded-xl bg-slate-950/50 border border-slate-800/80 space-y-2.5">
