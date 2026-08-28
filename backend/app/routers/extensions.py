@@ -65,3 +65,33 @@ async def generate_b2b_dunning_notice(payload: B2BDunningRequest):
         "invoice": invoice,
         "dunning_notice": dunning
     }
+
+
+class KillSwitchToggleRequest(BaseModel):
+    active: bool
+    reason: str = "Manual toggle by operations lead"
+    operator: str = "Operations Lead"
+
+
+@router.get("/kill-switch/status", response_model=Dict[str, Any])
+async def get_kill_switch_status():
+    """
+    Direction 7: Emergency Kill Switch & Fail-Safe Status
+    Returns the real-time operational safety status of the autonomous agent pipeline.
+    """
+    from app.services.kill_switch import kill_switch_manager
+    return kill_switch_manager.get_status()
+
+
+@router.post("/kill-switch/toggle", response_model=Dict[str, Any])
+async def toggle_kill_switch(payload: KillSwitchToggleRequest):
+    """
+    Direction 7: Emergency Kill Switch Trigger
+    When activated, halts all autonomous AI actions and forces 100% of transactions to the Human Exception Queue.
+    """
+    from app.services.kill_switch import kill_switch_manager
+    if payload.active:
+        return kill_switch_manager.activate(reason=payload.reason, operator=payload.operator)
+    else:
+        return kill_switch_manager.deactivate(operator=payload.operator)
+

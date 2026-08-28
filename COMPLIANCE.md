@@ -108,3 +108,14 @@ Every automated action taken by Recovery Copilot is stored in an append-only, im
 - ISO 8601 UTC Timestamp
 
 This provides a tamper-proof audit trail for **RBI compliance inspections**, **SOC 2 Type II audits**, and **PCI-DSS Level 1 merchant assessments**.
+
+---
+
+## 6. 🚨 Emergency Kill Switch & Human-in-the-Loop Override
+
+In compliance with **RBI Guidelines on Managing Risks in Outsourced/Autonomous Systems** and **DPDP Act Section 6(1)**:
+- **Instant Manual Halt:** Operations leads can activate the Emergency Kill Switch at any moment via the dashboard cockpit or API.
+- **Fail-Safe Traffic Diversion:** 100% of transaction processing immediately bypasses LLM inference and automated dispatch, diverting directly into the Human Exception Queue.
+- **Zero Customer Touch:** External communication drivers (WhatsApp, SMS, IVR) are completely blocked at the engine level.
+- **Regulatory Accountability:** Every kill switch engagement produces an immutable incident log containing the operator ID, timestamp, trigger rationale, and full list of diverted transactions.
+

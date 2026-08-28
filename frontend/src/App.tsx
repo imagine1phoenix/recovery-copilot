@@ -9,6 +9,8 @@ import {
   TrendingUp,
   Database,
   Building2,
+  AlertOctagon,
+  Power,
 } from 'lucide-react';
 import { BatchFeed } from './components/BatchFeed';
 import { ReasoningConsole } from './components/ReasoningConsole';
@@ -17,6 +19,7 @@ import { ExceptionTable } from './components/ExceptionTable';
 import { AuditTimeline } from './components/AuditTimeline';
 import { B2BReceivablesModal } from './components/B2BReceivablesModal';
 import { ComplianceModal } from './components/ComplianceModal';
+import { KillSwitchModal } from './components/KillSwitchModal';
 import {
   fetchCurrentBatch,
   generateNewBatch,
@@ -27,14 +30,17 @@ import {
   runBaseline,
   streamAgentExecution,
   simulateCustomerPayment,
+  fetchKillSwitchStatus,
+  toggleKillSwitch,
 } from './api';
-import type { Transaction, AuditLog, ComparisonMetrics, AgentStreamEvent } from './types';
+import type { Transaction, AuditLog, ComparisonMetrics, AgentStreamEvent, KillSwitchStatus } from './types';
 
 export function App() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [auditLogs, setAuditLogs] = useState<Record<string, AuditLog>>({});
   const [metrics, setMetrics] = useState<ComparisonMetrics | null>(null);
   const [exceptions, setExceptions] = useState<AuditLog[]>([]);
+  const [killSwitchStatus, setKillSwitchStatus] = useState<KillSwitchStatus | null>(null);
 
   const [activeTxn, setActiveTxn] = useState<Transaction | null>(null);
   const [activeAudit, setActiveAudit] = useState<AuditLog | null>(null);
@@ -48,6 +54,8 @@ export function App() {
   const [isExceptionsOpen, setIsExceptionsOpen] = useState(false);
   const [isB2BOpen, setIsB2BOpen] = useState(false);
   const [isComplianceOpen, setIsComplianceOpen] = useState(false);
+  const [isKillSwitchOpen, setIsKillSwitchOpen] = useState(false);
+  const [isTogglingKillSwitch, setIsTogglingKillSwitch] = useState(false);
   const [timelineModalAudit, setTimelineModalAudit] = useState<AuditLog | null>(null);
   const [processedCount, setProcessedCount] = useState(0);
 
@@ -64,11 +72,16 @@ export function App() {
         setActiveTxn(txns[0]);
       }
 
-      const [allLogs, compMetrics, excs] = await Promise.allSettled([
+      const [allLogs, compMetrics, excs, ksStatus] = await Promise.allSettled([
         fetchAllAuditLogs(),
         fetchMetrics(),
         fetchExceptions(),
+        fetchKillSwitchStatus(),
       ]);
+
+      if (ksStatus.status === 'fulfilled') {
+        setKillSwitchStatus(ksStatus.value);
+      }
 
       if (allLogs.status === 'fulfilled' && allLogs.value.length > 0) {
         const logMap: Record<string, AuditLog> = {};
@@ -97,6 +110,36 @@ export function App() {
   useEffect(() => {
     loadInitialData();
   }, [loadInitialData]);
+
+  const handleToggleKillSwitch = async (active: boolean, reason?: string) => {
+    try {
+      setIsTogglingKillSwitch(true);
+      const res = await toggleKillSwitch(active, reason);
+      setKillSwitchStatus(res);
+      if (active) {
+        logEvent(`🚨 EMERGENCY KILL SWITCH ENGAGED by Operations Lead. All autonomous recovery actions suspended.`, 'error');
+      } else {
+        logEvent(`✅ Kill Switch disengaged. Autonomous AI operations restored.`, 'success');
+      }
+      const [updatedExcs, updatedLogs, updatedMetrics] = await Promise.allSettled([
+        fetchExceptions(),
+        fetchAllAuditLogs(),
+        fetchMetrics(),
+      ]);
+      if (updatedExcs.status === 'fulfilled') setExceptions(updatedExcs.value);
+      if (updatedMetrics.status === 'fulfilled') setMetrics(updatedMetrics.value);
+      if (updatedLogs.status === 'fulfilled' && updatedLogs.value.length > 0) {
+        const logMap: Record<string, AuditLog> = {};
+        updatedLogs.value.forEach((l) => (logMap[l.transaction_id] = l));
+        setAuditLogs(logMap);
+      }
+      setIsTogglingKillSwitch(false);
+    } catch (e: any) {
+      setIsTogglingKillSwitch(false);
+      logEvent(`Failed to toggle kill switch: ${e.message}`, 'error');
+    }
+  };
+
 
   const handleSelectTxn = async (txn: Transaction) => {
     setActiveTxn(txn);
@@ -387,6 +430,30 @@ export function App() {
               <Building2 className="w-3.5 h-3.5 text-indigo-400" />
               <span className="hidden md:inline">B2B Invoices</span>
             </button>
+
+            {/* Emergency Kill Switch Button (Layer 4 Safety) */}
+            <button
+              onClick={() => setIsKillSwitchOpen(true)}
+              id="kill-switch-btn"
+              className={`px-3 py-2 rounded-xl text-[12px] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                killSwitchStatus?.is_active
+                  ? 'bg-red-600/30 hover:bg-red-600/40 text-red-200 border border-red-500/80 shadow-lg shadow-red-950/60 animate-pulse'
+                  : 'bg-slate-900/80 hover:bg-red-950/30 text-slate-300 hover:text-red-300 border border-slate-800 hover:border-red-500/40'
+              }`}
+              title="Layer 4 Safety: Emergency Kill Switch (Human Override)"
+            >
+              {killSwitchStatus?.is_active ? (
+                <>
+                  <AlertOctagon className="w-3.5 h-3.5 text-red-400" />
+                  <span>🚨 KILL SWITCH ACTIVE</span>
+                </>
+              ) : (
+                <>
+                  <Power className="w-3.5 h-3.5 text-red-400" />
+                  <span className="hidden sm:inline">Kill Switch</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
 
@@ -401,6 +468,29 @@ export function App() {
           </div>
         )}
       </header>
+
+      {/* Emergency High-Alert Banner when Kill Switch is Active */}
+      {killSwitchStatus?.is_active && (
+        <div className="bg-gradient-to-r from-red-950 via-red-900/90 to-red-950 border-b border-red-500/50 px-5 py-2 flex items-center justify-between text-xs text-red-200 animate-fade-in shadow-xl flex-shrink-0 z-30">
+          <div className="flex items-center gap-2 font-mono">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping flex-shrink-0" />
+            <strong className="text-white font-black tracking-wider uppercase">
+              🚨 EMERGENCY OVERRIDE ENGAGED:
+            </strong>
+            <span className="hidden sm:inline text-red-300">
+              Autonomous execution frozen by Operations Lead. 100% of recovery traffic is being safely diverted to Human Exception Queue.
+            </span>
+            <span className="sm:hidden text-red-300">Traffic rerouted to Human Review.</span>
+          </div>
+          <button
+            onClick={() => setIsKillSwitchOpen(true)}
+            className="text-[11px] font-mono font-bold px-2.5 py-1 rounded bg-red-500/30 hover:bg-red-500/50 text-white border border-red-400/40 cursor-pointer transition-all flex items-center gap-1 flex-shrink-0 ml-2"
+          >
+            <span>Override Console</span>
+            <span>&rarr;</span>
+          </button>
+        </div>
+      )}
 
       {/* Main 3-Column Cockpit */}
       <main className="flex-1 min-h-0 p-4 grid grid-cols-12 gap-4 max-w-[1800px] w-full mx-auto overflow-hidden">
@@ -473,6 +563,15 @@ export function App() {
       <ComplianceModal
         isOpen={isComplianceOpen}
         onClose={() => setIsComplianceOpen(false)}
+      />
+
+      {/* Emergency Kill Switch Modal (Layer 4 Safety) */}
+      <KillSwitchModal
+        isOpen={isKillSwitchOpen}
+        onClose={() => setIsKillSwitchOpen(false)}
+        status={killSwitchStatus}
+        onToggle={handleToggleKillSwitch}
+        isToggling={isTogglingKillSwitch}
       />
 
       {/* Audit Timeline Modal */}

@@ -85,7 +85,15 @@ export interface RunMetrics {
   guardrail_blocks_count: number;
   guardrail_violations_count: number;
   contact_attempts: number;
-  wasted_hard_decline_retries?: number;
+}
+
+export interface ProductionViability {
+  avg_tokens_per_txn: number;
+  avg_cost_per_recovery_inr: number;
+  p95_latency_seconds: number;
+  total_ai_cost_inr: number;
+  roi_multiplier: number;
+  roi_formula: string;
 }
 
 export interface ComparisonMetrics {
@@ -93,6 +101,7 @@ export interface ComparisonMetrics {
   baseline: RunMetrics;
   uplift_percentage_points: number;
   additional_revenue_recovered: number;
+  production_viability?: ProductionViability;
 }
 
 export interface AgentStreamEvent {
@@ -152,4 +161,15 @@ export interface B2BInvoice {
   payment_link_url?: string;
   last_reminder_sent_at?: string;
 }
+
+export interface KillSwitchStatus {
+  is_active: boolean;
+  activated_at: string | null;
+  activated_by: string;
+  reason: string;
+  diverted_count: number;
+  policy: string;
+  regulatory_framework: string;
+}
+
 

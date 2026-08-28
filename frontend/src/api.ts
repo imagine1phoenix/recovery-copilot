@@ -6,14 +6,14 @@ export async function fetchCurrentBatch(): Promise<Transaction[]> {
   const res = await fetch(`${API_BASE}/batch/current`);
   if (!res.ok) throw new Error('Failed to fetch current batch');
   const data = await res.json();
-  return data.transactions || [];
+  return Array.isArray(data) ? data : (data.transactions || []);
 }
 
 export async function generateNewBatch(): Promise<Transaction[]> {
   const res = await fetch(`${API_BASE}/batch/generate`, { method: 'POST' });
   if (!res.ok) throw new Error('Failed to generate batch');
   const data = await res.json();
-  return data.transactions || [];
+  return Array.isArray(data) ? data : (data.transactions || []);
 }
 
 export async function fetchMetrics(): Promise<ComparisonMetrics> {
@@ -193,4 +193,25 @@ export async function generateB2BDunning(invoiceId: string, tone: string = 'form
   if (!res.ok) throw new Error('Failed to generate B2B dunning notice');
   return await res.json();
 }
+
+export async function fetchKillSwitchStatus(): Promise<any> {
+  const res = await fetch(`${API_BASE}/kill-switch/status`);
+  if (!res.ok) throw new Error('Failed to fetch kill switch status');
+  return await res.json();
+}
+
+export async function toggleKillSwitch(
+  active: boolean,
+  reason: string = 'Emergency human operator intervention',
+  operator: string = 'Operations Lead'
+): Promise<any> {
+  const res = await fetch(`${API_BASE}/kill-switch/toggle`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ active, reason, operator }),
+  });
+  if (!res.ok) throw new Error('Failed to toggle kill switch');
+  return await res.json();
+}
+
 

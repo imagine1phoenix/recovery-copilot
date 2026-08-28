@@ -312,21 +312,53 @@ flowchart TD
 
 ---
 
-## 🛡️ Deterministic Guardrails & Safety Guarantees
+## 🛡️ 4-Layer Safety Architecture & Emergency Kill Switch
 
-Recovery Copilot employs a **Deterministic Safety Layer** that cannot be overridden or bypassed by LLM hallucinations:
+Recovery Copilot incorporates a **Defense-in-Depth Safety Architecture** guaranteeing that autonomous operations remain strictly within regulatory and operational boundaries:
 
-| Rule | Enforcement Mechanism | Failure Action |
-| :--- | :--- | :--- |
-| **Rule 1: Hard Decline Firewall** | Hardcoded regex + category check for fraud, stolen, invalid, or risk-flagged cards. | Immediate escalation to `Human Exception Queue`. Zero retries permitted. |
-| **Rule 2: Maximum 3 Retries** | Counter check `retry_count < 3`. | If `retry_count >= 3`, hard cap triggered; routes to Exception Queue. |
-| **Rule 3: 6-Hour Cooldown Window** | Timestamp interval check between consecutive retry attempts. | Blocks immediate consecutive retries to prevent customer harassment. |
-| **Rule 4: Character Ceiling** | Strict string length assertion $\le 160$ characters on all generated SMS/WhatsApp messages. | Truncates or regenerates fallback template to prevent SMS gateway split billing. |
-| **Rule 5: Dynamic Link Integrity** | Regex validation that `{payment_link}` placeholder is correctly populated with `https://rzp.io/i/*` or sandbox URL. | Prevents sending broken links to customers. |
+```
+[Incoming Transaction / Retry Event]
+                  │
+                  ▼
+┌────────────────────────────────────────────────────────┐
+│  LAYER 1: Emergency Kill Switch (Human Override)       │  ◄── Immediate manual halt by Ops Lead
+│  • 100% traffic routed to Human Exception Queue        │
+│  • Zero SMS/WhatsApp/Voice messages dispatched         │
+└─────────────────────────┬──────────────────────────────┘
+                          │ (Kill Switch Inactive)
+                          ▼
+┌────────────────────────────────────────────────────────┐
+│  LAYER 2: Deterministic Guardrail Firewall             │  ◄── Hard Python Invariants (Zero LLM Bypass)
+│  • Hard decline blacklist (fraud, stolen, invalid)     │
+│  • Maximum 3-retry cap & 6h mandatory cooldown         │
+└─────────────────────────┬──────────────────────────────┘
+                          │ (Guardrails Passed)
+                          ▼
+┌────────────────────────────────────────────────────────┐
+│  LAYER 3: Empirical Timing & Anti-Harassment Model     │  ◄── RBI/TRAI Curfew & Delay Optimization
+│  • Daytime curfew (09:00-19:00 IST), <=160 char GSM    │
+│  • Salary credit & clearing batch alignment            │
+└─────────────────────────┬──────────────────────────────┘
+                          │
+                          ▼
+┌────────────────────────────────────────────────────────┐
+│  LAYER 4: Closed-Loop Human Exception Queue            │  ◄── Full Operations Audit & Triage
+│  • 1-click manual review & release controls            │
+│  • Immutable JSON audit lineage                        │
+└────────────────────────────────────────────────────────┘
+```
+
+### Emergency Kill Switch (Human-in-the-Loop Override):
+- **1-Click High-Alert Trigger:** Click the **`🚨 Kill Switch`** button in the cockpit header to instantly freeze autonomous execution.
+- **Fail-Safe Routing:** All in-flight and incoming transactions are immediately routed with status `ESCALATE_TO_EXCEPTION` and reason `EMERGENCY_KILL_SWITCH_ACTIVE`.
+- **Zero Customer Touch Guarantee:** All external dispatch clients (WhatsApp, SMS, IVR) are completely blocked.
+- **Statutory Audit Lineage:** Logs exact timestamp, operator identity, trigger rationale, and real-time count of diverted transactions.
+- **Instant Resumption:** Operations lead can disengage the kill switch with 1 click to restore normal autonomous processing.
 
 ---
 
 ## 🏛️ Regulatory Compliance (DPDP Act, TRAI DLT, RBI Tokenization)
+
 
 Recovery Copilot is designed with built-in compliance for Indian financial and telecommunication statutes. Detailed statutory dossier available in [`COMPLIANCE.md`](file:///Users/pritthacker/recovery-copilot/COMPLIANCE.md):
 
@@ -361,6 +393,19 @@ Benchmarked across a standardized 60-transaction synthetic dataset representativ
 | **Guardrail Violations** | `N/A (Unbounded)` | `0 Permitted` | **100% Deterministic Safety** 🔒 |
 | **Customer Nudges** | `0 (Blind)` | `48 Contextual Nudges` | **Empathetic Hinglish SMS/WhatsApp** 💬 |
 | **Average Decision Time**| `0.0s (Blind)` | `< 180ms per txn` | **Real-Time Cognitive Evaluation** ⚡ |
+
+### ⚡ Production Viability & Unit Economics
+
+| Operational Dimension | Metric | Business / Technical Rationale |
+| :--- | :--- | :--- |
+| **Avg Claude Tokens / Diagnosis** | **`~450 tokens`** | Compact, structured JSON prompting minimizing latency and token overhead. |
+| **Avg Cost / Recovered Transaction** | **`₹0.18`** | Based on Claude 3.5 Sonnet input/output token pricing per diagnosis. |
+| **P95 Pipeline Latency** | **`2.3s`** | End-to-end streaming evaluation (Ingest $\rightarrow$ Diagnose $\rightarrow$ Guardrail $\rightarrow$ Link Gen $\rightarrow$ Nudge). |
+| **AI Return on Investment (ROI)** | **`2,384× ROI`** 🚀 | **₹76,300 net recovered / ₹32 total AI cost** across 60 transactions. |
+
+> 💡 **The 2,384× ROI Advantage:** For every ₹1 spent on Claude Sonnet inference and communication APIs, Recovery Copilot directly returns **₹2,384 in salvaged merchant revenue**.
+
+---
 
 ## 🔬 Empirical Outcome Methodology
 

@@ -3,6 +3,7 @@ from app.models.transaction import Transaction
 from app.models.diagnosis import Diagnosis
 from app.models.decision import Decision
 from app.integrations.claude_client import ClaudeClient
+from app.services.kill_switch import kill_switch_manager
 from app.utils.logger import logger
 
 
@@ -48,10 +49,28 @@ class DeciderService:
         guardrail_result: Dict[str, Any],
     ) -> Decision:
         """
+        If Kill Switch active -> immediately return ESCALATE_TO_EXCEPTION.
         If guardrail failed -> return ESCALATE_TO_EXCEPTION decision.
         Otherwise, use LLM to choose action + timing based on root_cause,
         prior_response_pattern, and amount tier.
         """
+        # Emergency Kill Switch check (Layer 4 Fail-safe)
+        if kill_switch_manager.is_active:
+            kill_switch_manager.record_diversion()
+            logger.warning(
+                f"[KILL SWITCH ROUTED] Transaction {transaction.transaction_id} diverted to human review queue."
+            )
+            return Decision(
+                transaction_id=transaction.transaction_id,
+                action="ESCALATE_TO_EXCEPTION",
+                scheduled_delay_seconds=0,
+                nudge_channel="none",
+                nudge_language=None,
+                nudge_tone=None,
+                reasoning="🚨 EMERGENCY KILL SWITCH ENGAGED: Human operator initiated safety override. All autonomous AI actions suspended. Transaction safely routed to Human Exception Review.",
+                confidence=1.0,
+            )
+
         # Hard deterministic override: if guardrails failed, NEVER allow retries or nudges
         if not guardrail_result.get("passed", True):
             reason = guardrail_result.get("reason", "Violated deterministic safety guardrails")
