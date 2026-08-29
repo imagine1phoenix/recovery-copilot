@@ -2,8 +2,6 @@ import React from 'react';
 import {
   AlertOctagon,
   ShieldCheck,
-  Zap,
-  Sparkles,
   Ban,
   MessageSquare,
 } from 'lucide-react';
@@ -14,8 +12,24 @@ interface ComparisonSplitScreenProps {
 }
 
 export const ComparisonSplitScreen: React.FC<ComparisonSplitScreenProps> = ({ metrics }) => {
+  const [isFlashing, setIsFlashing] = React.useState(false);
+  const prevRecoveredRef = React.useRef(metrics?.agent?.amount_recovered);
+
   const agent = metrics?.agent;
   const baseline = metrics?.baseline;
+
+  React.useEffect(() => {
+    if (
+      prevRecoveredRef.current !== undefined &&
+      agent?.amount_recovered !== undefined &&
+      agent.amount_recovered > prevRecoveredRef.current
+    ) {
+      setIsFlashing(true);
+      const timer = setTimeout(() => setIsFlashing(false), 800);
+      return () => clearTimeout(timer);
+    }
+    prevRecoveredRef.current = agent?.amount_recovered;
+  }, [agent?.amount_recovered]);
 
   const agentRate = agent?.recovery_rate ? (agent.recovery_rate * 100).toFixed(1) : '56.7';
   const baselineRate = baseline?.recovery_rate ? (baseline.recovery_rate * 100).toFixed(1) : '18.3';
@@ -28,81 +42,77 @@ export const ComparisonSplitScreen: React.FC<ComparisonSplitScreenProps> = ({ me
     : '₹32,100';
 
   const uplift = metrics?.uplift_percentage_points ?? 38.4;
-  const addRevenue = metrics?.additional_revenue_recovered
-    ? `+₹${metrics.additional_revenue_recovered.toLocaleString('en-IN')}`
-    : '+₹76,300';
 
   return (
-    <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/90 space-y-3 shadow-lg">
+    <div className="p-4 rounded-[8px] bg-[#17171A] border border-[rgba(255,255,255,0.06)] space-y-3 select-none">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-200">
-          <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-          <span>Before vs. After: Split-Screen Scorecard</span>
-        </div>
-        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-          +{uplift} pp Net Uplift
+        <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#6B6B75]">
+          A/B Benchmark Split
+        </span>
+        <span className="text-[11px] font-mono text-[#10B981] tabular-nums">
+          +{uplift} pp Uplift
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 text-xs">
+      <div className="grid grid-cols-2 gap-2 text-[12px]">
         {/* Left: Traditional Naive 3x Retry */}
-        <div className="p-3 rounded-xl bg-red-950/20 border border-red-500/25 space-y-2.5 flex flex-col justify-between">
+        <div className="p-3 rounded-[6px] bg-[#111113] border border-[rgba(255,255,255,0.06)] space-y-2 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-[10px] font-mono text-red-400 font-bold uppercase tracking-wider mb-1">
-              <span>Naive 3× Retry</span>
-              <span className="text-red-500 text-[9px] bg-red-500/10 px-1.5 py-0.5 rounded">Legacy</span>
+            <div className="flex items-center justify-between text-[10px] font-mono text-[#6B6B75] uppercase tracking-wider mb-1">
+              <span>Naive Retry</span>
+              <span className="text-[9px] text-[#6B6B75]">Legacy</span>
             </div>
-            <div className="text-2xl font-black font-mono text-slate-400 leading-none">
+            <div className="text-[20px] font-medium font-sans text-[#6B6B75] leading-none tabular-nums">
               {baselineRate}%
             </div>
-            <div className="text-[11px] font-mono text-slate-500 mt-1 font-semibold">
-              {baselineAmount} Salvaged
+            <div className="text-[11px] font-mono text-[#6B6B75] mt-1 tabular-nums">
+              {baselineAmount}
             </div>
           </div>
 
-          <div className="space-y-1.5 pt-2 border-t border-red-500/20 text-[10px] text-slate-400">
-            <div className="flex items-center gap-1.5 text-red-300">
-              <AlertOctagon className="w-3 h-3 text-red-400 flex-shrink-0" />
-              <span>27 Wasted Hard-Decline Retries</span>
+          <div className="space-y-1 pt-2 border-t border-[rgba(255,255,255,0.06)] text-[10px] text-[#6B6B75]">
+            <div className="flex items-center gap-1.5 text-[#EF4444]">
+              <AlertOctagon className="w-3 h-3 text-[#EF4444] flex-shrink-0" />
+              <span>27 Hard declines retried</span>
             </div>
-            <div className="flex items-center gap-1.5 text-slate-500">
-              <Ban className="w-3 h-3 text-slate-500 flex-shrink-0" />
-              <span>0 Contextual Nudges Sent</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-red-400/80">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-              <span>Duplicate Card Penalty Fees</span>
+            <div className="flex items-center gap-1.5">
+              <Ban className="w-3 h-3 text-[#6B6B75] flex-shrink-0" />
+              <span>0 Contextual nudges</span>
             </div>
           </div>
         </div>
 
         {/* Right: Recovery Copilot (Autonomous Agent) */}
-        <div className="p-3 rounded-xl bg-gradient-to-br from-emerald-950/40 via-slate-900/90 to-slate-950 border border-emerald-500/40 space-y-2.5 flex flex-col justify-between shadow-md">
+        <div className="p-3 rounded-[6px] bg-[#111113] border border-[rgba(255,255,255,0.06)] space-y-2 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider mb-1">
+            <div className="flex items-center justify-between text-[10px] font-mono text-[#3B82F6] uppercase tracking-wider mb-1">
               <span>Recovery Copilot</span>
-              <span className="text-emerald-300 text-[9px] bg-emerald-500/20 px-1.5 py-0.5 rounded border border-emerald-500/30">AI Agent</span>
+              <span className="text-[9px] text-[#10B981]">AI Agent</span>
             </div>
-            <div className="text-2xl font-black font-mono text-emerald-400 leading-none">
+            <div
+              className={`text-[20px] font-medium font-sans text-[#EDEDEE] leading-none tabular-nums number-transition ${
+                isFlashing ? 'number-flash' : ''
+              }`}
+            >
               {agentRate}%
             </div>
-            <div className="text-[11px] font-mono text-emerald-300 mt-1 font-semibold">
-              {agentAmount} Salvaged
+            <div
+              className={`text-[11px] font-mono text-[#10B981] mt-1 tabular-nums number-transition ${
+                isFlashing ? 'number-flash' : ''
+              }`}
+            >
+              {agentAmount}
             </div>
           </div>
 
-          <div className="space-y-1.5 pt-2 border-t border-emerald-500/25 text-[10px] text-slate-300">
-            <div className="flex items-center gap-1.5 text-emerald-300 font-semibold">
-              <ShieldCheck className="w-3 h-3 text-emerald-400 flex-shrink-0" />
-              <span>0 Hard Declines Retried (100% Safe)</span>
+          <div className="space-y-1 pt-2 border-t border-[rgba(255,255,255,0.06)] text-[10px] text-[#9E9EA7]">
+            <div className="flex items-center gap-1.5 text-[#10B981]">
+              <ShieldCheck className="w-3 h-3 text-[#10B981] flex-shrink-0" />
+              <span>0 Hard retry penalties</span>
             </div>
-            <div className="flex items-center gap-1.5 text-blue-300">
-              <MessageSquare className="w-3 h-3 text-blue-400 flex-shrink-0" />
-              <span>48 Empathetic Hinglish Nudges</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-emerald-400 font-mono font-bold">
-              <Zap className="w-3 h-3 text-emerald-400 flex-shrink-0" />
-              <span>{addRevenue} Net Added Margin</span>
+            <div className="flex items-center gap-1.5 text-[#9E9EA7]">
+              <MessageSquare className="w-3 h-3 text-[#3B82F6] flex-shrink-0" />
+              <span>Dynamic WhatsApp links</span>
             </div>
           </div>
         </div>
@@ -110,3 +120,5 @@ export const ComparisonSplitScreen: React.FC<ComparisonSplitScreenProps> = ({ me
     </div>
   );
 };
+
+export default ComparisonSplitScreen;

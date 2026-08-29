@@ -52,10 +52,12 @@ def process_payment_recovery(
             timestamp=datetime.now(timezone.utc),
             raw_gateway_message=txn.raw_gateway_message,
             diagnosis=Diagnosis(
+                transaction_id=txn.transaction_id,
                 root_cause="SOFT_DECLINE_INSUFFICIENT_FUNDS" if txn.status != "abandoned" else "CHECKOUT_ABANDONMENT",
                 confidence_score=0.95,
                 is_recoverable=True,
                 llm_reasoning="Direct customer payment recovered via Razorpay webhook confirmation.",
+                key_factors=["webhook_signature_verified", "razorpay_direct_payment"],
             ),
             guardrail_checks={
                 "passed": True,
@@ -67,10 +69,13 @@ def process_payment_recovery(
                 }
             },
             decision=Decision(
+                transaction_id=txn.transaction_id,
                 action="SCHEDULED_RETRY_WITH_NUDGE",
                 scheduled_delay_seconds=0,
-                nudge_channel="whatsapp",
+                nudge_channel="whatsapp_sim",
                 nudge_tone="gentle",
+                nudge_language="hinglish",
+                confidence=0.95,
                 reasoning="Customer successfully completed payment via Razorpay dynamic link.",
             ),
             razorpay_action_ref=payment_link_id or f"plink_rec_{transaction_id[-6:]}",
@@ -80,6 +85,7 @@ def process_payment_recovery(
             nudge_message_sent=f"Recovery link paid: https://rzp.io/i/{transaction_id[-6:]}",
             outcome="RECOVERED",
         )
+        audit_logger.log(audit_entry)
     elif audit_entry:
         # Update existing audit log
         audit_entry.outcome = "RECOVERED"
@@ -87,6 +93,7 @@ def process_payment_recovery(
         audit_entry.webhook_verified_at = datetime.now(timezone.utc)
         if payment_link_id and not audit_entry.razorpay_action_ref:
             audit_entry.razorpay_action_ref = payment_link_id
+
 
     if audit_entry:
         audit_logger.log(audit_entry)

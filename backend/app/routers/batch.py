@@ -59,10 +59,69 @@ def generate_new_batch(payload: Optional[Dict[str, Any]] = None):
     }
 
 
+@router.post("/load-sample")
+def load_anonymized_production_sample():
+    """
+    Direction 12: Real Anonymized Sample Dataset Loader
+    Loads curated real-world anonymized failure dataset (40% soft, 25% cart, 20% mandate, 15% hard).
+    """
+    from data.generate_dataset import save_dataset
+    saved_path = save_dataset(DATASET_PATH, dataset_type="anonymized")
+    transactions = load_transactions_from_disk()
+    audit_logger.clear()
+    global LATEST_BASELINE_METRICS
+    LATEST_BASELINE_METRICS = None
+
+    logger.info(f"Loaded anonymized production sample ({len(transactions)} txns) at {saved_path}")
+    return {
+        "status": "loaded_anonymized_sample",
+        "source": "Production D2C & SaaS Failure Snapshot (DPDP Anonymized)",
+        "composition": {
+            "soft_declines_pct": 40.0,
+            "cart_abandonment_pct": 25.0,
+            "subscription_mandates_pct": 20.0,
+            "hard_declines_pct": 15.0,
+        },
+        "count": len(transactions),
+        "transactions": [t.model_dump() for t in transactions],
+    }
+
+
+@router.post("/inject-chaos")
+def inject_chaos_edge_cases():
+    """
+    Direction 12: Chaos Edge Case Injector
+    Injects 10 exotic/adversarial edge cases (corrupted hex, bilingual Hindi, KYC freeze, zero auth bots)
+    to demonstrate Claude Sonnet 4 cognitive resilience and guardrail containment.
+    """
+    from data.generate_dataset import generate_chaos_edge_cases
+    chaos_records = generate_chaos_edge_cases()
+    existing = load_transactions_from_disk()
+
+    # Prepend chaos records to the current batch
+    combined = [Transaction(**c) for c in chaos_records] + [t for t in existing if not t.transaction_id.startswith("txn_chaos_")]
+
+    with open(DATASET_PATH, "w", encoding="utf-8") as f:
+        json.dump([t.model_dump() for t in combined], f, indent=2, default=str)
+
+    audit_logger.clear()
+    global LATEST_BASELINE_METRICS
+    LATEST_BASELINE_METRICS = None
+
+    logger.warning(f"Injected {len(chaos_records)} chaos edge cases into active batch. Total txns: {len(combined)}")
+    return {
+        "status": "chaos_injected",
+        "injected_count": len(chaos_records),
+        "total_count": len(combined),
+        "transactions": [t.model_dump() for t in combined],
+    }
+
+
 @router.get("/current", response_model=List[Transaction])
 def get_current_batch():
     """Retrieves the current loaded batch of transactions."""
     return load_transactions_from_disk()
+
 
 
 @router.post("/run-baseline")

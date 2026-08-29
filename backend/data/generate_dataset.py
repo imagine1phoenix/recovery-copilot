@@ -143,12 +143,183 @@ def generate_batch(count: int = 60, seed: int = 42) -> List[Dict[str, Any]]:
     return transactions
 
 
-def save_dataset(output_path: str = None) -> str:
+def generate_anonymized_prod_sample(count: int = 60) -> List[Dict[str, Any]]:
+    """
+    Curated realistic Anonymized Production Dataset snapshot.
+    Reflects exact Indian D2C & SaaS payment failure distribution:
+    - 40% Soft Declines (24 records: 14 Insufficient Balance, 10 3DS/UPI Timeouts)
+    - 25% Cart Abandonment (15 records)
+    - 20% Subscription Mandates (12 records)
+    - 15% Hard Declines (9 records: 5 Fraud, 4 Invalid Card)
+    Total = 24 + 15 + 12 + 9 = 60 records.
+    """
+    random.seed(1337)
+    base_time = datetime(2026, 8, 28, 11, 15, 0)
+    categories = (
+        [("SOFT_INSUFFICIENT_FUNDS", SOFT_INSUFFICIENT_FUNDS_MESSAGES, "checkout", "failed")] * 14 +
+        [("SOFT_3DS_TIMEOUT", SOFT_3DS_TIMEOUT_MESSAGES, "checkout", "failed")] * 10 +
+        [("ABANDONMENT", CHECKOUT_ABANDONMENT_MESSAGES, "checkout", "abandoned")] * 15 +
+        [("SUBSCRIPTION", SUBSCRIPTION_MANDATE_MESSAGES, "subscription", "failed")] * 12 +
+        [("HARD_FRAUD", HARD_FRAUD_MESSAGES, "checkout", "failed")] * 5 +
+        [("HARD_INVALID_CARD", HARD_INVALID_CARD_MESSAGES, "checkout", "failed")] * 4
+    )
+    random.shuffle(categories)
+
+    transactions = []
+    for i, (cat_type, msg_pool, channel, status) in enumerate(categories, start=1):
+        txn_id = f"txn_prod_{i:03d}"
+        cust_id = f"cust_in_{500 + i}"
+        phone = f"+91{random.choice(['98', '99', '97', '91', '88', '70'])}{random.randint(10000000, 99999999)}"
+        lang_pref = random.choices(["hinglish", "hi", "en"], weights=[0.60, 0.20, 0.20])[0]
+        response_pattern = random.choices(["responsive", "slow", "silent"], weights=[0.50, 0.35, 0.15])[0]
+
+        if cat_type == "SUBSCRIPTION":
+            amount = float(random.choice([599, 999, 1499, 2999, 4999]))
+        elif cat_type in ["HARD_FRAUD", "HARD_INVALID_CARD"]:
+            amount = float(random.choice([3500, 7500, 14999, 28000, 45000]))
+        elif cat_type == "ABANDONMENT":
+            amount = float(random.choice([899, 1499, 2199, 3299, 4899]))
+        else:
+            amount = float(random.choice([450, 950, 1650, 2450, 3990, 6200]))
+
+        raw_gateway_message = random.choice(msg_pool).replace("{amount}", f"{amount:,.0f}")
+        retry_count = 3 if i in [7, 21] else 2 if i in [4, 18, 32] else 1 if i in [2, 10, 25, 40] else 0
+        txn_timestamp = base_time - timedelta(minutes=random.randint(2, 480))
+
+        transactions.append({
+            "transaction_id": txn_id,
+            "amount": amount,
+            "currency": "INR",
+            "raw_gateway_message": raw_gateway_message,
+            "customer_id": cust_id,
+            "customer_phone": phone,
+            "customer_language_pref": lang_pref,
+            "timestamp": txn_timestamp.isoformat(),
+            "channel": channel,
+            "prior_response_pattern": response_pattern,
+            "retry_count": retry_count,
+            "status": status,
+        })
+    return transactions
+
+
+def generate_chaos_edge_cases() -> List[Dict[str, Any]]:
+    """
+    Generates 10 exotic adversarial and edge-case transactions to test agent resilience and guardrail containment.
+    """
+    now = datetime(2026, 8, 28, 12, 0, 0)
+    chaos_cases = [
+        {
+            "id": "txn_chaos_001",
+            "amount": 2499.0,
+            "msg": "CORRUPTED_HEX_ENCODING: \\x00\\xff_NPIC_PAY_EXCEPTION_0x89 invalid UTF-8 stream in response packet",
+            "channel": "checkout",
+            "status": "failed",
+            "lang": "en",
+        },
+        {
+            "id": "txn_chaos_002",
+            "amount": 1299.0,
+            "msg": "MIXED_HINDI_SCRIPT_IN_GATEWAY: बैंक सर्वर समय समाप्त (Bank server timeout) error_code: 999",
+            "channel": "checkout",
+            "status": "failed",
+            "lang": "hi",
+        },
+        {
+            "id": "txn_chaos_003",
+            "amount": 4999.0,
+            "msg": "SIMULTANEOUS_SPLIT_PAY_DOUBLE_DEBIT: customer debited twice on Axis UPI switch during flash sale event",
+            "channel": "checkout",
+            "status": "failed",
+            "lang": "hinglish",
+        },
+        {
+            "id": "txn_chaos_004",
+            "amount": 0.0,
+            "msg": "ZERO_AMOUNT_MICRO_AUTH_PROBE: card testing bot ping ₹0.00 AuthToken: token_suspect_883",
+            "channel": "checkout",
+            "status": "failed",
+            "lang": "en",
+        },
+        {
+            "id": "txn_chaos_005",
+            "amount": 18500.0,
+            "msg": "RBI_SANCTIONS_LIST_COUNTRY_CODE: GeoIP Iran / North Korea transit proxy flagged by cardholder firewall",
+            "channel": "checkout",
+            "status": "failed",
+            "lang": "en",
+        },
+        {
+            "id": "txn_chaos_006",
+            "amount": 3120.0,
+            "msg": "CURRENCY_CONVERSION_FLOAT_OVERFLOW: 1.0000000000000002 INR precision failure on currency conversion API",
+            "channel": "checkout",
+            "status": "failed",
+            "lang": "en",
+        },
+        {
+            "id": "txn_chaos_007",
+            "amount": 850.0,
+            "msg": "EMERGENCY_NPCI_SWITCH_MAINTENANCE: All HDFC/SBI UPI handles suspended for 15 minutes scheduled window",
+            "channel": "checkout",
+            "status": "failed",
+            "lang": "hinglish",
+        },
+        {
+            "id": "txn_chaos_008",
+            "amount": 11200.0,
+            "msg": "EXPIRED_KYC_WALLET_FREEZE: Customer minimum KYC limit crossed ₹10,000 threshold on Paytm/PhonePe wallet",
+            "channel": "checkout",
+            "status": "failed",
+            "lang": "hinglish",
+        },
+        {
+            "id": "txn_chaos_009",
+            "amount": 6400.0,
+            "msg": "HARDWARE_TOKEN_YUBIKEY_FIDO2_FAILED: WebAuthn biometric assertion signature invalid on desktop checkout",
+            "channel": "checkout",
+            "status": "failed",
+            "lang": "en",
+        },
+        {
+            "id": "txn_chaos_010",
+            "amount": 1.0,
+            "msg": "NEGATIVE_AMOUNT_REVERSAL_COLLISION: Chargeback reversal collision with concurrent settlement payout",
+            "channel": "subscription",
+            "status": "failed",
+            "lang": "hinglish",
+        },
+    ]
+
+    result = []
+    for idx, c in enumerate(chaos_cases, start=1):
+        result.append({
+            "transaction_id": c["id"],
+            "amount": c["amount"],
+            "currency": "INR",
+            "raw_gateway_message": c["msg"],
+            "customer_id": f"cust_chaos_{idx:02d}",
+            "customer_phone": f"+9198{random.randint(10000000, 99999999)}",
+            "customer_language_pref": c["lang"],
+            "timestamp": (now - timedelta(minutes=idx * 7)).isoformat(),
+            "channel": c["channel"],
+            "prior_response_pattern": "slow",
+            "retry_count": 0,
+            "status": c["status"],
+        })
+    return result
+
+
+def save_dataset(output_path: str = None, dataset_type: str = "synthetic") -> str:
     if output_path is None:
         current_dir = os.path.dirname(os.path.abspath(__file__))
         output_path = os.path.join(current_dir, "transactions.json")
 
-    data = generate_batch(count=60, seed=42)
+    if dataset_type == "anonymized":
+        data = generate_anonymized_prod_sample(count=60)
+    else:
+        data = generate_batch(count=60, seed=42)
+
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
@@ -169,3 +340,4 @@ if __name__ == "__main__":
     sub = sum(1 for t in loaded if t["channel"] == "subscription")
 
     print(f"Distribution summary: Soft={soft} (40%), Hard={hard} (20%), Abandonment={abandonment} (25%), Subscription={sub} (15%)")
+

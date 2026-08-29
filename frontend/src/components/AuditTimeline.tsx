@@ -12,7 +12,6 @@ import {
   CreditCard,
   FileCode,
   Share2,
-  PhoneCall,
 } from 'lucide-react';
 import type { AuditLog, Transaction } from '../types';
 
@@ -36,217 +35,204 @@ export const AuditTimeline: React.FC<AuditTimelineProps> = ({ audit, onClose }) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
-      <div className="w-full max-w-3xl max-h-[90vh] bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-scale-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[4px] select-none">
+      <div className="w-full max-w-2xl max-h-[85vh] bg-[#111113] border border-[rgba(255,255,255,0.09)] rounded-[12px] shadow-2xl flex flex-col overflow-hidden animate-fade-in">
         {/* Header */}
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/80">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <h3 className="text-base font-bold text-slate-100">Audit Trail</h3>
-                <span className="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-full border border-blue-500/20">
-                  {audit.transaction_id}
-                </span>
-                <span
-                  className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full border ${
-                    audit.outcome === 'RECOVERED'
-                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-                      : audit.outcome === 'ESCALATED' || audit.decision.action === 'ESCALATE_TO_EXCEPTION'
-                      ? 'bg-red-500/20 text-red-300 border-red-500/30'
-                      : 'bg-slate-800 text-slate-300 border-slate-700'
-                  }`}
-                >
-                  {audit.outcome}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Timestamp: {new Date(audit.timestamp).toLocaleString()} • Immutable decision lineage
-              </p>
+        <div className="h-[56px] px-6 border-b border-[rgba(255,255,255,0.06)] flex items-center justify-between flex-shrink-0">
+          <div className="flex items-center gap-3">
+            <Clock className="w-4 h-4 text-[#3B82F6]" />
+            <div className="flex items-center gap-2">
+              <span className="text-[15px] font-medium text-[#EDEDEE]">
+                Audit Lineage
+              </span>
+              <span className="text-[12px] font-mono text-[#9E9EA7]">
+                {audit.transaction_id}
+              </span>
+              <span
+                className={`text-[10px] font-mono px-2 py-0.5 rounded ${
+                  audit.outcome === 'RECOVERED'
+                    ? 'text-[#10B981] bg-[#10B981]/10'
+                    : audit.outcome === 'ESCALATED' || audit.decision.action === 'ESCALATE_TO_EXCEPTION'
+                    ? 'text-[#EF4444] bg-[#EF4444]/10'
+                    : 'text-[#9E9EA7] bg-[#17171A]'
+                }`}
+              >
+                {audit.outcome}
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => setShowJson(!showJson)}
-              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-all border border-slate-700 flex items-center space-x-1.5"
+              className="h-8 px-2.5 rounded-[6px] text-[12px] text-[#9E9EA7] hover:text-[#EDEDEE] hover:bg-[#17171A] transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <FileCode className="w-3.5 h-3.5" />
               <span>{showJson ? 'Timeline' : 'JSON'}</span>
             </button>
             <button
+              type="button"
               onClick={handleCopyJson}
-              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition-all border border-slate-700"
-              title="Copy JSON Payload"
+              className="w-8 h-8 rounded flex items-center justify-center text-[#6B6B75] hover:text-[#EDEDEE] hover:bg-[#17171A] transition-colors cursor-pointer"
+              title="Copy JSON payload"
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
             <button
+              type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 transition-all border border-slate-700"
+              className="w-8 h-8 rounded flex items-center justify-center text-[#6B6B75] hover:text-[#EDEDEE] hover:bg-[#17171A] transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Body Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
           {showJson ? (
-            <pre className="p-4 rounded-xl bg-slate-950 text-emerald-400 font-mono text-xs overflow-x-auto border border-slate-800 leading-relaxed">
+            <pre className="p-4 rounded-[6px] bg-[#17171A] text-[#9E9EA7] font-mono text-[12px] overflow-x-auto border border-[rgba(255,255,255,0.06)] leading-relaxed">
               {JSON.stringify(audit, null, 2)}
             </pre>
           ) : (
-            <div className="space-y-6 relative before:absolute before:left-4 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-800">
-              {/* Event 1: Initial Failure */}
-              <div className="relative pl-10">
-                <div className="absolute left-2.5 top-1 -translate-x-1/2 w-4 h-4 rounded-full bg-red-500 border-4 border-slate-900"></div>
-                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-200">1. Payment Failure Detected</span>
-                    <span className="text-[11px] text-slate-500 font-mono">Gateway Ingest</span>
+            <div className="space-y-4 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-[1px] before:bg-[rgba(255,255,255,0.06)]">
+              {/* Event 1: Failure Detected */}
+              <div className="relative pl-8">
+                <div className="absolute left-3 top-1 -translate-x-1/2 w-2 h-2 rounded-full bg-[#EF4444]" />
+                <div className="p-3.5 rounded-[6px] bg-[#17171A] border border-[rgba(255,255,255,0.06)] space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-[#6B6B75] uppercase tracking-[0.06em] font-medium">1. Gateway Ingest</span>
+                    <span className="text-[#6B6B75] font-mono">{new Date(audit.timestamp).toLocaleTimeString()}</span>
                   </div>
-                  <div className="text-xs font-mono text-amber-300 bg-slate-900/80 p-2 rounded border border-slate-800">
-                    "{audit.raw_gateway_message}"
+                  <div className="text-[12px] font-mono text-[#9E9EA7] bg-[#111113] p-2 rounded break-words">
+                    {audit.raw_gateway_message}
                   </div>
                 </div>
               </div>
 
               {/* Event 2: Diagnosis */}
-              <div className="relative pl-10">
-                <div className="absolute left-2.5 top-1 -translate-x-1/2 w-4 h-4 rounded-full bg-indigo-500 border-4 border-slate-900"></div>
-                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-200 flex items-center space-x-1.5">
-                      <Brain className="w-3.5 h-3.5 text-indigo-400" />
-                      <span>2. LLM Cognitive Diagnosis</span>
+              <div className="relative pl-8">
+                <div className="absolute left-3 top-1 -translate-x-1/2 w-2 h-2 rounded-full bg-[#3B82F6]" />
+                <div className="p-3.5 rounded-[6px] bg-[#17171A] border border-[rgba(255,255,255,0.06)] space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-[#6B6B75] uppercase tracking-[0.06em] font-medium flex items-center gap-1.5">
+                      <Brain className="w-3.5 h-3.5 text-[#3B82F6]" />
+                      <span>2. Cognitive Diagnosis</span>
                     </span>
-                    <span className="text-[11px] font-mono text-indigo-300">
-                      Confidence: {(audit.diagnosis.confidence_score * 100).toFixed(0)}%
+                    <span className="text-[#6B6B75]">
+                      {Math.round(audit.diagnosis.confidence_score * 100)}% confidence
                     </span>
                   </div>
-                  <div className="text-xs text-blue-300 font-mono font-semibold">
-                    {audit.diagnosis.root_cause} • {audit.diagnosis.is_recoverable ? 'Recoverable' : 'Unrecoverable'}
+                  <div className="text-[13px] text-[#EDEDEE] font-medium">
+                    {audit.diagnosis.root_cause}
                   </div>
-                  <p className="text-xs text-slate-400 italic">"{audit.diagnosis.llm_reasoning}"</p>
+                  <p className="text-[12px] text-[#9E9EA7] leading-relaxed">{audit.diagnosis.llm_reasoning}</p>
                 </div>
               </div>
 
               {/* Event 3: Guardrail Check */}
-              <div className="relative pl-10">
+              <div className="relative pl-8">
                 <div
-                  className={`absolute left-2.5 top-1 -translate-x-1/2 w-4 h-4 rounded-full border-4 border-slate-900 ${
-                    audit.guardrail_checks.passed ? 'bg-emerald-500' : 'bg-red-500'
+                  className={`absolute left-3 top-1 -translate-x-1/2 w-2 h-2 rounded-full ${
+                    audit.guardrail_checks.passed ? 'bg-[#10B981]' : 'bg-[#EF4444]'
                   }`}
-                ></div>
-                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-200 flex items-center space-x-1.5">
+                />
+                <div className="p-3.5 rounded-[6px] bg-[#17171A] border border-[rgba(255,255,255,0.06)] space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-[#6B6B75] uppercase tracking-[0.06em] font-medium flex items-center gap-1.5">
                       {audit.guardrail_checks.passed ? (
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
                       ) : (
-                        <ShieldAlert className="w-3.5 h-3.5 text-red-400" />
+                        <ShieldAlert className="w-3.5 h-3.5 text-[#EF4444]" />
                       )}
-                      <span>3. Deterministic Guardrail Check</span>
+                      <span>3. Guardrail Verification</span>
                     </span>
                     <span
-                      className={`text-[11px] font-mono font-bold ${
-                        audit.guardrail_checks.passed ? 'text-emerald-400' : 'text-red-400'
+                      className={`font-mono text-[11px] font-medium ${
+                        audit.guardrail_checks.passed ? 'text-[#10B981]' : 'text-[#EF4444]'
                       }`}
                     >
                       {audit.guardrail_checks.passed ? 'PASSED' : 'REJECTED'}
                     </span>
                   </div>
-                  {!audit.guardrail_checks.passed && (
-                    <div className="text-xs text-red-300 bg-red-950/40 p-2 rounded border border-red-500/20">
-                      <strong>Rejection Reason:</strong> {audit.guardrail_checks.reason}
+                  {!audit.guardrail_checks.passed && audit.guardrail_checks.reason && (
+                    <div className="text-[12px] text-[#EF4444] bg-[#EF4444]/10 p-2 rounded">
+                      {audit.guardrail_checks.reason}
                     </div>
                   )}
                 </div>
               </div>
 
               {/* Event 4: Strategy Decision */}
-              <div className="relative pl-10">
-                <div className="absolute left-2.5 top-1 -translate-x-1/2 w-4 h-4 rounded-full bg-blue-500 border-4 border-slate-900"></div>
-                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-200 flex items-center space-x-1.5">
-                      <Zap className="w-3.5 h-3.5 text-blue-400" />
+              <div className="relative pl-8">
+                <div className="absolute left-3 top-1 -translate-x-1/2 w-2 h-2 rounded-full bg-[#3B82F6]" />
+                <div className="p-3.5 rounded-[6px] bg-[#17171A] border border-[rgba(255,255,255,0.06)] space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-[#6B6B75] uppercase tracking-[0.06em] font-medium flex items-center gap-1.5">
+                      <Zap className="w-3.5 h-3.5 text-[#3B82F6]" />
                       <span>4. Action Decision</span>
                     </span>
-                    <span className="text-[11px] font-mono text-blue-400 font-bold">{audit.decision.action}</span>
+                    <span className="font-mono text-[11px] text-[#EDEDEE]">{audit.decision.action}</span>
                   </div>
-                  <p className="text-xs text-slate-300">{audit.decision.reasoning}</p>
+                  <p className="text-[12px] text-[#9E9EA7] leading-relaxed">{audit.decision.reasoning}</p>
                 </div>
               </div>
 
-              {/* Event 5: Razorpay Execution & Nudge */}
+              {/* Event 5: Execution & Nudge */}
               {audit.payment_link_url && (
-                <div className="relative pl-10">
-                  <div className="absolute left-2.5 top-1 -translate-x-1/2 w-4 h-4 rounded-full bg-emerald-500 border-4 border-slate-900"></div>
-                  <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-200 flex items-center space-x-1.5">
-                        <CreditCard className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="relative pl-8">
+                  <div className="absolute left-3 top-1 -translate-x-1/2 w-2 h-2 rounded-full bg-[#10B981]" />
+                  <div className="p-3.5 rounded-[6px] bg-[#17171A] border border-[rgba(255,255,255,0.06)] space-y-2">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#6B6B75] uppercase tracking-[0.06em] font-medium flex items-center gap-1.5">
+                        <CreditCard className="w-3.5 h-3.5 text-[#10B981]" />
                         <span>5. Razorpay Execution</span>
                       </span>
-                      <span className="text-[11px] font-mono text-slate-400">{audit.razorpay_action_ref}</span>
+                      <span className="font-mono text-[#6B6B75]">{audit.razorpay_action_ref}</span>
                     </div>
 
-                    <div className="flex items-center space-x-2">
-                      <a
-                        href={audit.payment_link_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center space-x-1 text-xs text-blue-400 hover:text-blue-300 font-mono underline"
-                      >
-                        <span>{audit.payment_link_url}</span>
-                        <ExternalLink className="w-3 h-3 ml-0.5 inline" />
-                      </a>
-                    </div>
+                    <a
+                      href={audit.payment_link_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[12px] text-[#3B82F6] hover:underline font-mono"
+                    >
+                      <span>{audit.payment_link_url}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
 
                     {audit.nudge_message_sent && (
-                      <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-200 space-y-2">
-                        <div className="flex items-center justify-between text-[10px] text-slate-400 font-medium">
-                          <span>Customer Nudge Dispatched:</span>
+                      <div className="p-2.5 rounded-[4px] bg-[#111113] border border-[rgba(255,255,255,0.06)] text-[12px] text-[#9E9EA7] space-y-1.5">
+                        <div className="flex items-center justify-between text-[10px] text-[#6B6B75]">
+                          <span>Nudge Dispatched:</span>
                           <div className="flex items-center gap-2">
                             {audit.whatsapp_deep_link && (
                               <a
                                 href={audit.whatsapp_deep_link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[#25D366] hover:underline inline-flex items-center gap-1 font-bold"
+                                className="text-[#10B981] hover:underline inline-flex items-center gap-1 font-medium"
                               >
                                 <Share2 className="w-3 h-3" />
-                                <span>wa.me</span>
+                                <span>WhatsApp</span>
                               </a>
                             )}
                             <button
+                              type="button"
                               onClick={() => {
                                 navigator.clipboard.writeText(audit.nudge_message_sent || '');
                                 setCopiedNudge(true);
                                 setTimeout(() => setCopiedNudge(false), 2000);
                               }}
-                              className="text-slate-400 hover:text-slate-200 inline-flex items-center gap-0.5 cursor-pointer"
+                              className="text-[#6B6B75] hover:text-[#EDEDEE] inline-flex items-center gap-0.5 cursor-pointer"
                             >
-                              {copiedNudge ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                              {copiedNudge ? <Check className="w-3 h-3 text-[#10B981]" /> : <Copy className="w-3 h-3" />}
                               <span>{copiedNudge ? 'Copied' : 'Copy'}</span>
                             </button>
                           </div>
                         </div>
-                        <p className="italic font-sans text-emerald-300/90">"{audit.nudge_message_sent}"</p>
-                      </div>
-                    )}
-
-                    {audit.voice_script && (
-                      <div className="p-2.5 rounded-lg bg-indigo-950/40 border border-indigo-500/20 text-xs text-indigo-200 space-y-1">
-                        <div className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider flex items-center gap-1">
-                          <PhoneCall className="w-3 h-3" />
-                          <span>Hinglish Voice Recovery Script</span>
-                        </div>
-                        <p className="italic font-sans text-slate-300">"{audit.voice_script}"</p>
+                        <p className="italic text-[#EDEDEE]">"{audit.nudge_message_sent}"</p>
                       </div>
                     )}
                   </div>
@@ -254,28 +240,28 @@ export const AuditTimeline: React.FC<AuditTimelineProps> = ({ audit, onClose }) 
               )}
 
               {/* Event 6: Final Outcome */}
-              <div className="relative pl-10">
+              <div className="relative pl-8">
                 <div
-                  className={`absolute left-2.5 top-1 -translate-x-1/2 w-4 h-4 rounded-full border-4 border-slate-900 ${
+                  className={`absolute left-3 top-1 -translate-x-1/2 w-2 h-2 rounded-full ${
                     audit.outcome === 'RECOVERED'
-                      ? 'bg-emerald-400'
+                      ? 'bg-[#10B981]'
                       : audit.outcome === 'ESCALATED'
-                      ? 'bg-red-400'
-                      : 'bg-slate-400'
+                      ? 'bg-[#EF4444]'
+                      : 'bg-[#6B6B75]'
                   }`}
-                ></div>
-                <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+                />
+                <div className="p-3.5 rounded-[6px] bg-[#17171A] border border-[rgba(255,255,255,0.06)] flex items-center justify-between">
                   <div>
-                    <div className="text-xs font-bold text-slate-100">6. Final Recovery Outcome</div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">Empirical Simulation Completed</div>
+                    <div className="text-[13px] font-medium text-[#EDEDEE]">6. Final Recovery Outcome</div>
+                    <div className="text-[11px] text-[#6B6B75] mt-0.5">Empirical Simulation Completed</div>
                   </div>
                   <span
-                    className={`text-xs font-bold font-mono px-3 py-1 rounded-full border ${
+                    className={`text-[11px] font-mono font-medium px-2.5 py-1 rounded ${
                       audit.outcome === 'RECOVERED'
-                        ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                        ? 'text-[#10B981] bg-[#10B981]/10'
                         : audit.outcome === 'ESCALATED'
-                        ? 'bg-red-500/20 text-red-400 border-red-500/30'
-                        : 'bg-slate-800 text-slate-300 border-slate-700'
+                        ? 'text-[#EF4444] bg-[#EF4444]/10'
+                        : 'text-[#9E9EA7] bg-[#111113]'
                     }`}
                   >
                     {audit.outcome}
@@ -289,3 +275,5 @@ export const AuditTimeline: React.FC<AuditTimelineProps> = ({ audit, onClose }) 
     </div>
   );
 };
+
+export default AuditTimeline;

@@ -1,6 +1,7 @@
 import type { Transaction, AuditLog, ComparisonMetrics, AgentStreamEvent } from './types';
 
-const API_BASE = '/api';
+const RAW_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const API_BASE = RAW_BASE ? `${RAW_BASE}/api` : '/api';
 
 export async function fetchCurrentBatch(): Promise<Transaction[]> {
   const res = await fetch(`${API_BASE}/batch/current`);
@@ -12,6 +13,20 @@ export async function fetchCurrentBatch(): Promise<Transaction[]> {
 export async function generateNewBatch(): Promise<Transaction[]> {
   const res = await fetch(`${API_BASE}/batch/generate`, { method: 'POST' });
   if (!res.ok) throw new Error('Failed to generate batch');
+  const data = await res.json();
+  return Array.isArray(data) ? data : (data.transactions || []);
+}
+
+export async function loadAnonymizedSample(): Promise<Transaction[]> {
+  const res = await fetch(`${API_BASE}/batch/load-sample`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to load anonymized sample');
+  const data = await res.json();
+  return Array.isArray(data) ? data : (data.transactions || []);
+}
+
+export async function injectChaosCases(): Promise<Transaction[]> {
+  const res = await fetch(`${API_BASE}/batch/inject-chaos`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to inject chaos cases');
   const data = await res.json();
   return Array.isArray(data) ? data : (data.transactions || []);
 }
@@ -136,7 +151,7 @@ export async function simulateCustomerPayment(
   live_metrics: any;
   total_webhooks_received: number;
 }> {
-  const res = await fetch('/webhook/simulate-payment', {
+  const res = await fetch(`${API_BASE}/webhook/simulate-payment`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -150,7 +165,7 @@ export async function simulateCustomerPayment(
 }
 
 export async function fetchWebhookEvents(): Promise<{ count: number; events: any[] }> {
-  const res = await fetch('/webhook/razorpay/events');
+  const res = await fetch(`${API_BASE}/webhook/razorpay/events`);
   if (!res.ok) throw new Error('Failed to fetch webhook events');
   return await res.json();
 }

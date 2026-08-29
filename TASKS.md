@@ -115,6 +115,7 @@
 - [x] **Real-Time Cognitive Thought Stream**: Embedded Claude Sonnet 4 live thinking stream with token counts (`~450 tokens • 140ms`) in `ReasoningConsole.tsx`.
 - [x] **Split-Screen Comparison**: Rendered side-by-side scorecard comparing Naive 3× Retry vs. Recovery Copilot in `ComparisonSplitScreen.tsx`.
 - [x] **Emergency Kill Switch (Human Override)**: 1-click fail-safe to immediately freeze autonomous AI recovery and divert 100% of traffic to the Human Exception Queue with `KillSwitchModal.tsx`, backend `kill_switch.py`, and test suite.
+- [x] **Batch Diversity Proof & Chaos Injector**: Curated Anonymized Production Dataset loader, dynamic Batch Composition Distribution Bar (40% Soft, 25% Cart, 20% Sub, 15% Hard), and 10 exotic Chaos Edge Cases in `generate_dataset.py`, `batch.py`, and `BatchFeed.tsx`.
 - [x] `frontend/src/components/BatchFeed.tsx`: 60 transaction cards with status indicators and search/filter.
 - [x] `frontend/src/components/ExceptionTable.tsx`: Full exception queue drawer for human review.
 - [x] `frontend/src/components/AuditTimeline.tsx`: Detailed chronological drill-down modal.
