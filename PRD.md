@@ -1,7 +1,7 @@
 # Product Requirements Document (PRD)
-# Recovery Copilot: Autonomous AI Agent for Failed Payment Recovery
+# RevivePay: Autonomous AI Agent for Failed Payment Recovery
 
-**Project Codename:** `recovery-copilot`  
+**Project Codename:** `revivepay`  
 **Target Event:** Razorpay Buildathon Track 03  
 **Owner:** Prit Vijay Thacker  
 **Target Completion:** September 5, 2026  
@@ -18,10 +18,10 @@ In the Indian digital payments ecosystem (UPI, cards, net banking, standing inst
 - **Opaque Gateway Errors:** Payment gateways return cryptic, unstructured, or vendor-specific error messages (e.g., `"BANK_ERROR_AUTH_TIMED_OUT"`, `"INSUFFICIENT_FUNDS_OR_LIMIT_REACHED"`, `"RISK_REJECT_DO_NOT_RETRY"`).
 - **One-Size-Fits-None Nudges:** Customers who abandon checkouts or experience 3DS OTP timeouts require context-aware, culturally tuned communication (English, Hindi, Hinglish) with friction-free recovery links rather than repetitive SMS blasts.
 
-### 1.2 The Solution: Recovery Copilot
-**Recovery Copilot** is a specialized, full-stack autonomous AI agent designed for Indian digital merchants. It ingests failed/at-risk transaction streams, diagnoses the semantic root cause using an LLM (Claude Sonnet), determines optimal recovery strategy through a hybrid **LLM Judgment + Deterministic Guardrails** architecture, and executes recovery via the Razorpay Test-Mode API (generating short payment links and tracking webhooks).
+### 1.2 The Solution: RevivePay
+**RevivePay** is a specialized, full-stack autonomous AI agent designed for Indian digital merchants. It ingests failed/at-risk transaction streams, diagnoses the semantic root cause using an LLM (Claude Sonnet), determines optimal recovery strategy through a hybrid **LLM Judgment + Deterministic Guardrails** architecture, and executes recovery via the Razorpay Test-Mode API (generating short payment links and tracking webhooks).
 
-Recovery Copilot continuously benchmarks its recovery yield against a naive baseline runner to prove real economic uplift.
+RevivePay continuously benchmarks its recovery yield against a naive baseline runner to prove real economic uplift.
 
 ---
 
@@ -148,7 +148,7 @@ sequenceDiagram
 
 ### 5.2 Directory Structure
 ```
-recovery-copilot/
+revivepay/
 ├── backend/
 │   ├── app/
 │   │   ├── __init__.py
@@ -445,7 +445,7 @@ class AuditLog(BaseModel):
 
 | Method | Endpoint | Description | Request Payload | Response / Output |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Healthcheck | None | `{"status": "healthy", "service": "recovery-copilot", "timestamp": "..."}` |
+| `GET` | `/health` | Healthcheck | None | `{"status": "healthy", "service": "revivepay", "timestamp": "..."}` |
 | `POST` | `/api/batch/generate` | Generates 60 synthetic transactions | `{ "count": 60 }` (optional) | `{"status": "generated", "count": 60, "distribution": {...}}` |
 | `GET` | `/api/batch/current` | Returns loaded transaction batch | None | `List[Transaction]` |
 | `POST` | `/api/batch/run` | Executes Agent pipeline (SSE Stream) | `{ "simulate_delays": false }` | `text/event-stream` emitting diagnosis, decision, guardrail check, and outcome per txn |
@@ -462,7 +462,7 @@ class AuditLog(BaseModel):
 ### 9.1 Layout Specification (3-Column Cockpit)
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────────┐
-│  RECOVERY COPILOT  ● Live Test-Mode   [⚡ Run Agent]  [🔄 Run Baseline]  [🎲 New Batch]  [Reset] │
+│  REVIVEPAY         ● Live Test-Mode   [⚡ Run Agent]  [🔄 Run Baseline]  [🎲 New Batch]  [Reset] │
 ├──────────────────────────┬───────────────────────────────┬───────────────────────────────┤
 │   BATCH FEED (30%)       │   REASONING CONSOLE (40%)     │   METRICS & UPLIFT (30%)      │
 │                          │                               │                               │
@@ -564,4 +564,4 @@ All architectural decisions must be recorded in `docs/DECISIONS.md` following th
 4. **ADR-004: Multilingual Hinglish Localization** (Roman-script Hindi + English for authentic Indian payment recovery conversion).
 
 ---
-*Recovery Copilot PRD v1.0 — Razorpay Buildathon Track 03*
+*RevivePay PRD v1.0 — Razorpay Buildathon Track 03*

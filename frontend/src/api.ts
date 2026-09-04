@@ -118,7 +118,7 @@ export function streamAgentExecution(
                 data: parsed,
               });
             } catch (e) {
-              console.warn('Failed to parse SSE line:', eventData);
+              console.warn('Failed to parse SSE line:', eventData, e);
             }
           }
         }

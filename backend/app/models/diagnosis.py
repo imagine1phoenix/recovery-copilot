@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal, List, Optional
 from pydantic import BaseModel, Field
 
 
@@ -16,3 +16,7 @@ class Diagnosis(BaseModel):
     is_recoverable: bool
     confidence_score: float = Field(..., ge=0.0, le=1.0)
     llm_reasoning: str = Field(..., description="Short explanation of diagnosis")
+    key_factors: List[str] = Field(
+        default_factory=list,
+        description="Key diagnostic signals and factors contributing to the classification"
+    )

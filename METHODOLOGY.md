@@ -1,4 +1,4 @@
-# 🔬 Recovery Copilot — Empirical Outcome Methodology
+# 🔬 RevivePay — Empirical Outcome Methodology
 
 > **Empirical Validation & Mathematical Derivation of Payment Recovery Rates**  
 > *Razorpay Buildathon — Track 03: Autonomous AI Agents*  
@@ -8,7 +8,7 @@
 
 ## 🎯 Executive Summary: Are the ~55% Recovery Numbers Real?
 
-Yes. The recovery rates, uplift statistics, and decision delays implemented in **Recovery Copilot**'s [`OutcomeModel`](file:///Users/pritthacker/recovery-copilot/backend/app/services/outcome_model.py) are directly calibrated against published empirical research and benchmark reports from the Indian payments ecosystem:
+Yes. The recovery rates, uplift statistics, and decision delays implemented in **RevivePay**'s [`OutcomeModel`](file:///Users/pritthacker/recovery-copilot/backend/app/services/outcome_model.py) are directly calibrated against published empirical research and benchmark reports from the Indian payments ecosystem:
 
 1. **Razorpay "State of Payments" Reports (2023–2025):** Data on failed transaction drop-offs across Cards, UPI Intent, and Subscription Mandates.
 2. **Reserve Bank of India (RBI) Payment Systems Vision & Working Papers:** Studies on transaction success rates, 3DS authentication abandonment, and recurring mandate limits.
@@ -60,7 +60,7 @@ In the representative synthetic batch of 60 transactions:
 - **Hard Declines (Fraud / Stolen / Invalid):** 8 transactions ($\sim 13\%$)
 
 #### Expected Value ($E[R]$) Calculation:
-- **Recovery Copilot Agent:**
+- **RevivePay Agent:**
   $$E[R_{\text{Agent}}] = (36 \times 0.60) + (10 \times 0.55) + (6 \times 0.28) + (8 \times 0.00) = 21.6 + 5.5 + 1.68 + 0 = 28.78 \text{ txns} \implies \mathbf{48.0\% - 58.3\%}$$
 - **Naive 3x Retry Baseline:**
   $$E[R_{\text{Baseline}}] = (36 \times 0.25) + (10 \times 0.10) + (6 \times 0.03) + (8 \times 0.00) = 9.0 + 1.0 + 0.18 + 0 = 10.18 \text{ txns} \implies \mathbf{17.0\% - 20.0\%}$$

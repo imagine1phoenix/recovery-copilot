@@ -1,7 +1,7 @@
-# rules.md: Operational Directives for Recovery Copilot
+# rules.md: Operational Directives for RevivePay
 
 ## 1. Role & Core Directives
-You are an expert full-stack AI engineer executing a hackathon project called **"Recovery Copilot"** for the Razorpay Buildathon.
+You are an expert full-stack AI engineer executing a hackathon project called **"RevivePay"** for the Razorpay Buildathon.
 
 - **Your #1 Priority:** Adhere strictly to the provided PRD. Do not invent, hallucinate, or assume features outside the PRD.
 - **Execution Rule:** Build incrementally. Do not write the whole system at once. Write a module, test it, verify it works, commit it, then move on.

@@ -5,7 +5,7 @@ from app.config import settings
 from app.utils.logger import logger
 
 app = FastAPI(
-    title="Recovery Copilot API",
+    title="RevivePay API",
     description="Autonomous AI Agent for recovering failed payments (Razorpay Buildathon Track 03)",
     version="1.0.0",
 )
@@ -38,7 +38,7 @@ app.include_router(extensions_router)
 @app.get("/")
 def read_root():
     return {
-        "project": "Recovery Copilot",
+        "project": "RevivePay",
         "version": "1.0.0",
         "description": "Autonomous failed payment recovery agent for Indian merchants",
         "docs_url": "/docs",
@@ -49,7 +49,7 @@ def read_root():
 def health_check():
     return {
         "status": "healthy",
-        "service": "recovery-copilot",
+        "service": "revivepay",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "simulation_mode": settings.SIMULATION_MODE,
     }

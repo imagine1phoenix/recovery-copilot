@@ -29,7 +29,7 @@ def get_audit_log_by_transaction_id(transaction_id: str):
 @router.get("/metrics")
 def get_comparison_metrics() -> Dict[str, Any]:
     """
-    Returns comparative scorecard: Recovery Copilot Agent vs. Naive Baseline.
+    Returns comparative scorecard: RevivePay Agent vs. Naive Baseline.
     Guarantees that both sides are populated.
     """
     transactions = load_transactions_from_disk()

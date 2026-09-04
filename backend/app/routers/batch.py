@@ -138,7 +138,7 @@ def run_baseline_benchmark():
 @router.post("/run")
 async def run_agent_pipeline_stream():
     """
-    Executes the full Recovery Copilot AI pipeline on the batch.
+    Executes the full RevivePay AI pipeline on the batch.
     Returns a Server-Sent Events (SSE) stream yielding real-time step events for each transaction.
     """
     transactions = load_transactions_from_disk()
@@ -160,7 +160,7 @@ async def run_agent_pipeline_stream():
         yield {
             "event": "START",
             "data": json.dumps({
-                "message": f"Starting Recovery Copilot execution on {len(transactions)} transactions...",
+                "message": f"Starting RevivePay execution on {len(transactions)} transactions...",
                 "total_transactions": len(transactions),
                 "total_at_risk": total_amount,
             })
@@ -258,6 +258,7 @@ async def run_agent_pipeline_stream():
                 # 8. Audit Logging
                 audit_entry = AuditLog(
                     transaction_id=txn.transaction_id,
+                    amount=txn.amount,
                     timestamp=datetime.now(timezone.utc),
                     raw_gateway_message=txn.raw_gateway_message,
                     diagnosis=diagnosis,

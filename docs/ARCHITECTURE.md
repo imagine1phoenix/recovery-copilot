@@ -1,14 +1,14 @@
-# Architecture & Technical Design: Recovery Copilot
+# Architecture & Technical Design: RevivePay
 
 > **Razorpay Buildathon — Track 03: Autonomous AI Agents**  
-> **Project Codename:** `recovery-copilot`  
+> **Project Codename:** `revivepay`  
 > **Author:** Prit Vijay Thacker
 
 ---
 
 ## 1. System Overview
 
-**Recovery Copilot** is a full-stack, autonomous payment recovery agent designed specifically for the nuances of the Indian payment ecosystem (UPI intent failures, 3DS OTP dropoffs, card networks, debit mandates, and checkout abandonment).
+**RevivePay** is a full-stack, autonomous payment recovery agent designed specifically for the nuances of the Indian payment ecosystem (UPI intent failures, 3DS OTP dropoffs, card networks, debit mandates, and checkout abandonment).
 
 The system bifurcates intelligence into two distinct, un-bypassable layers:
 1. **Cognitive Judgment Layer (LLM):** Powered by Anthropic Claude 3.5 Sonnet / Claude Sonnet 4. Diagnoses messy, unstructured bank error codes, determines recovery actions with optimal timing delays, and synthesizes localized, tone-matched Hinglish/Hindi/English nudges under 160 characters.

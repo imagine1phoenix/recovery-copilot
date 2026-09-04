@@ -49,6 +49,7 @@ def process_payment_recovery(
         from app.models.decision import Decision
         audit_entry = AuditLog(
             transaction_id=txn.transaction_id,
+            amount=txn.amount,
             timestamp=datetime.now(timezone.utc),
             raw_gateway_message=txn.raw_gateway_message,
             diagnosis=Diagnosis(
@@ -215,7 +216,7 @@ def simulate_customer_payment(req: SimulatePaymentRequest) -> Dict[str, Any]:
 
     simulated_payload = {
         "entity": "event",
-        "account_id": "acc_recovery_copilot_demo",
+        "account_id": "acc_revivepay_demo",
         "event": "payment_link.paid",
         "contains": ["payment_link", "payment"],
         "payload": {

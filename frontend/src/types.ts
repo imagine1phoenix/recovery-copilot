@@ -18,6 +18,7 @@ export interface Transaction {
 export type RootCause =
   | 'SOFT_DECLINE_INSUFFICIENT_FUNDS'
   | 'SOFT_DECLINE_3DS_TIMEOUT'
+  | 'HARD_DECLINE_FRAUD'
   | 'HARD_DECLINE_FRAUD_RISK'
   | 'HARD_DECLINE_INVALID_CARD'
   | 'HARD_DECLINE_CARD_STOLEN'
@@ -26,10 +27,12 @@ export type RootCause =
   | 'UNKNOWN';
 
 export interface Diagnosis {
+  transaction_id?: string;
   root_cause: RootCause;
   confidence_score: number;
   is_recoverable: boolean;
   llm_reasoning: string;
+  key_factors?: string[];
 }
 
 export interface GuardrailCheckResult {
@@ -58,6 +61,7 @@ export interface Decision {
 
 export interface AuditLog {
   transaction_id: string;
+  amount?: number;
   timestamp: string;
   raw_gateway_message: string;
   diagnosis: Diagnosis;

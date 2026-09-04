@@ -1,6 +1,6 @@
 # Design Consistency & Polish Audit Report
 
-**Recovery Copilot Dashboard**  
+**RevivePay Dashboard**  
 *Design Philosophy: Linear × Stripe × Vercel (Restrained, Editorial, Confident)*  
 *Audit Date: August 28, 2026*  
 

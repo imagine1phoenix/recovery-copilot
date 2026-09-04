@@ -1,7 +1,7 @@
 # Architectural Decision Records (ADR)
-# Project: Recovery Copilot (Razorpay Buildathon Track 03)
+# Project: RevivePay (Razorpay Buildathon Track 03)
 
-This log documents all key technical and architectural decisions made throughout the design and development of Recovery Copilot.
+This log documents all key technical and architectural decisions made throughout the design and development of RevivePay.
 
 ---
 

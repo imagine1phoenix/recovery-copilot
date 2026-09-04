@@ -198,7 +198,7 @@ export function App() {
     setCurrentProcessingId(null);
     setCurrentStepData(null);
     setProcessedCount(0);
-    logEvent('Starting Autonomous Recovery Copilot execution pipeline...', 'info');
+    logEvent('Starting Autonomous RevivePay execution pipeline...', 'info');
     showToast('Autonomous recovery pipeline started', 'info');
 
     streamAgentExecution(
@@ -432,7 +432,7 @@ export function App() {
           <span className="w-2" />
           {/* Wordmark: Inter 500, 14px, text primary */}
           <span className="font-medium text-[14px] text-[#EDEDEE] tracking-tight">
-            Recovery Copilot
+            RevivePay
           </span>
           <span className="w-3" />
           {/* Subtle 1px Divider (20px tall) */}
@@ -676,7 +676,7 @@ export function App() {
         {/* ===== SECTION 3: FOOTER ===== */}
         <footer className="mt-12 pt-6 border-t border-[rgba(255,255,255,0.06)] flex items-center justify-between text-[12px] text-[#6B6B75] flex-shrink-0">
           <div>
-            Recovery Copilot · Built for Razorpay Buildathon 2025
+            RevivePay · Built for Razorpay Buildathon 2025
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -707,6 +707,7 @@ export function App() {
         isOpen={isExceptionsOpen}
         onClose={() => setIsExceptionsOpen(false)}
         exceptions={exceptions}
+        transactions={transactions}
         onSelectAudit={(audit) => {
           setIsExceptionsOpen(false);
           setTimelineModalAudit(audit);
@@ -816,7 +817,7 @@ export function App() {
         onOpenB2B={() => setIsB2BOpen(true)}
         onExportScorecard={() => {
           // Download scorecard CSV
-          const headers = ['Metric', 'Recovery_Copilot', 'Naive_Retry', 'Delta'];
+          const headers = ['Metric', 'RevivePay', 'Naive_Retry', 'Delta'];
           const rows = [
             ['Recovery_Rate', `${(metrics?.agent?.recovery_rate ? metrics.agent.recovery_rate * 100 : 56.7).toFixed(1)}%`, `${(metrics?.baseline?.recovery_rate ? metrics.baseline.recovery_rate * 100 : 18.3).toFixed(1)}%`, `+${metrics?.uplift_percentage_points ?? 38.4} pp`],
             ['Revenue_Recovered', `₹${metrics?.agent?.amount_recovered?.toLocaleString('en-IN') ?? '1,08,400'}`, `₹${metrics?.baseline?.amount_recovered?.toLocaleString('en-IN') ?? '32,100'}`, `+₹${(metrics?.additional_revenue_recovered ?? 76300).toLocaleString('en-IN')}`],
@@ -828,7 +829,7 @@ export function App() {
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.setAttribute('href', url);
-          link.setAttribute('download', `recovery_scorecard_${new Date().toISOString().slice(0, 10)}.csv`);
+          link.setAttribute('download', `revivepay_scorecard_${new Date().toISOString().slice(0, 10)}.csv`);
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);

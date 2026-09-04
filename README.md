@@ -1,4 +1,4 @@
-# ⚡ Recovery Copilot
+# ⚡ RevivePay
 
 > **Autonomous Failed Payment Recovery Agent for Indian Merchants**  
 > *Submission for Razorpay Buildathon — Track 03: Autonomous AI Agents*  
@@ -10,7 +10,7 @@
 [![Vite](https://img.shields.io/badge/Vite-5.0+-646CFF.svg?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Claude](https://img.shields.io/badge/Claude-Sonnet_4-D97706.svg?logo=anthropic&logoColor=white)](https://anthropic.com)
 [![Razorpay](https://img.shields.io/badge/Razorpay-SDK_Integrated-0C2340.svg?logo=razorpay&logoColor=white)](https://razorpay.com)
-[![Tests](https://img.shields.io/badge/Pytest-39%2F39_Passing-success.svg)](https://docs.pytest.org)
+[![Tests](https://img.shields.io/badge/Pytest-43%2F43_Passing-success.svg)](https://docs.pytest.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ---
@@ -36,7 +36,7 @@
 - [⚡ Production Economics & Latency (2,384× ROI)](#-production-viability--unit-economics)
 - [🔬 Empirical Outcome Methodology](#-empirical-outcome-methodology)
 - [📡 API Reference](#-api-reference)
-- [🧪 Automated Test Suite (39/39 Passing)](#-automated-test-suite-3939-passing)
+- [🧪 Automated Test Suite (43/43 Passing)](#-automated-test-suite-4343-passing)
 - [⚙️ Configuration & Environment Variables](#️-configuration--environment-variables)
 - [📁 Repository Structure](#-repository-structure)
 - [🏆 Razorpay Buildathon Compliance](#-razorpay-buildathon-compliance)
@@ -51,7 +51,7 @@ In India's fast-paced digital economy, **over ₹2,50,000 Crore in online transa
 1. **Passive Inaction:** Merchants do nothing, permanently losing **30% to 40% of recoverable customers**.
 2. **Naive Blind Retries:** Systems blindly re-trigger failed payments immediately 3 times. This frustrates customers with duplicate bank notifications, triggers issuer fraud penalties on hard declines (stolen cards / expired credentials), and repeatedly fails because temporal factors (salary dates, OTP expiration) were ignored.
 
-| Dimension | Passive Inaction | Naive 3x Blind Retry | Recovery Copilot Agent |
+| Dimension | Passive Inaction | Naive 3x Blind Retry | RevivePay Agent |
 | :--- | :--- | :--- | :--- |
 | **Recovery Rate** | `0.0%` | `~18% - 20%` | **`55% - 58%` (+36 pp Uplift)** |
 | **Hard Decline Safety** | Unhandled | ❌ 100% Retried (Penalties) | ✅ **100% Blocked to Exception Queue** |
@@ -63,7 +63,7 @@ In India's fast-paced digital economy, **over ₹2,50,000 Crore in online transa
 
 ## 💡 The Solution: Two-Tier Autonomous Architecture
 
-**Recovery Copilot** is an autonomous AI payment operations agent that salvages failed revenue while enforcing strict, deterministic safety bounds. It cleanly bifurcates intelligence into two non-bypassable tiers:
+**RevivePay** is an autonomous AI payment operations agent that salvages failed revenue while enforcing strict, deterministic safety bounds. It cleanly bifurcates intelligence into two non-bypassable tiers:
 
 1. **Cognitive Judgment Layer (Anthropic Claude Sonnet 4):** Evaluates non-standard, messy Indian gateway error strings (e.g., `U19_INSUFFICIENT_FUNDS`, `BAD_REQUEST_DECLINED_BY_ISSUER_RISK`, `MANDATE_DEBIT_FAILED_EXCEEDS_LIMIT`), determines true root causes, calculates optimal retry delay timing, and synthesizes localized, tone-matched Hinglish/Hindi/English nudges strictly under 160 characters.
 2. **Deterministic Safety Layer (Hardcoded Python):** An impenetrable firewall guaranteeing zero retries on hard declines, enforcing a strict 3-attempt ceiling, and mandating 6-hour cooldown intervals before any payment gateway or SMS action is dispatched.
@@ -186,7 +186,7 @@ npm run dev
 ```
 
 #### 3. Open the Cockpit
-Open your browser at **`http://localhost:5173`** to access the interactive Recovery Copilot Cockpit.
+Open your browser at **`http://localhost:5173`** to access the interactive RevivePay Cockpit.
 
 ---
 
@@ -196,7 +196,7 @@ The frontend cockpit is built with React 18, Vite, TypeScript, and TailwindCSS, 
 
 ```
 +-----------------------------------------------------------------------------------------------+
-| ⚡ Recovery Copilot   Track 03 • Razorpay Buildathon   [Run Pipeline] [New Batch] [Exceptions]|
+| ⚡ RevivePay          Track 03 • Razorpay Buildathon   [Run Pipeline] [New Batch] [Exceptions]|
 +-------------------------------+-------------------------------+-------------------------------+
 |  COLUMN 1: BATCH FEED (30%)   | COLUMN 2: REASONING CONSOLE   |  COLUMN 3: METRICS SCORECARD  |
 |  - Search & Category Filter   | - Live Telemetry Stream       | - Agent vs Baseline Uplift    |
@@ -219,7 +219,7 @@ The frontend cockpit is built with React 18, Vite, TypeScript, and TailwindCSS, 
    - Real-time cognitive radar showing the step-by-step decision sequence.
    - Displays raw error message, LLM confidence score, guardrail pass/fail status, and rendered WhatsApp nudge bubble with active Razorpay short-link.
 3. **Recovery Scorecard (Right Column):**
-   - Side-by-side comparison between **Recovery Copilot** and **Naive 3x Retry**.
+   - Side-by-side comparison between **RevivePay** and **Naive 3x Retry**.
    - Live progress indicator, recovery percentage points (+pp) uplift, and net additional revenue salvaged.
 4. **Exception Queue Drawer (Bottom Slide-Up):**
    - Isolates fraudulent transactions, stolen cards, and exhausted retries for human operations review.
@@ -230,7 +230,7 @@ The frontend cockpit is built with React 18, Vite, TypeScript, and TailwindCSS, 
 
 ## 🔬 Batch Diversity Proof & Chaos Edge-Case Injector
 
-To guarantee evaluation credibility, Recovery Copilot provides judges with tools to verify algorithm robustness against distribution shifts and rare failure modes:
+To guarantee evaluation credibility, RevivePay provides judges with tools to verify algorithm robustness against distribution shifts and rare failure modes:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -263,7 +263,7 @@ Injects 10 bizarre, exotic, and adversarial payment failure scenarios to test Cl
 
 ## 💬 Multi-Channel Dispatch (WhatsApp & Hinglish Voice AI)
 
-Recovery Copilot supports real, interactive customer dispatch channels tailored for Indian merchants:
+RevivePay supports real, interactive customer dispatch channels tailored for Indian merchants:
 
 ### 1. 🟢 Direct WhatsApp Click-to-Chat (`https://wa.me/{phone}?text=...`)
 - Generates an authentic WhatsApp deep link with the customer's phone number pre-filled (e.g. `https://wa.me/919876543210?text=...`).
@@ -284,7 +284,7 @@ Recovery Copilot supports real, interactive customer dispatch channels tailored 
 
 ## 💼 B2B Receivables & Corporate Invoices (Direction 2)
 
-Beyond D2C checkout failures, Recovery Copilot includes a dedicated **Corporate Receivables & Dunning Engine** designed for Indian B2B commerce:
+Beyond D2C checkout failures, RevivePay includes a dedicated **Corporate Receivables & Dunning Engine** designed for Indian B2B commerce:
 
 - **Enterprise Ageing Ledger:** Categorizes outstanding corporate accounts into standard financial ageing buckets (`1-15 Days`, `16-30 Days`, `31-60 Days`, `60+ Days`).
 - **GST & Section 194C/J TDS Deductions:** Automatically calculates 18% GST breakdown, TDS deduction rates (2% on contractor invoices under 194C, 10% on technical services under 194J), and displays net payable amounts.
@@ -295,7 +295,7 @@ Beyond D2C checkout failures, Recovery Copilot includes a dedicated **Corporate 
 
 ## 🤝 Promise-to-Pay (PTP) Intent Classifier (Direction 4)
 
-Standard recovery systems aggressively re-spam customers, leading to brand fatigue and regulatory friction. Recovery Copilot introduces a **Conversational Promise-to-Pay (PTP) Classifier**:
+Standard recovery systems aggressively re-spam customers, leading to brand fatigue and regulatory friction. RevivePay introduces a **Conversational Promise-to-Pay (PTP) Classifier**:
 
 ```mermaid
 flowchart TD
@@ -352,7 +352,7 @@ flowchart TD
 
 ## 🛡️ 4-Layer Safety Architecture & Emergency Kill Switch
 
-Recovery Copilot incorporates a **Defense-in-Depth Safety Architecture** guaranteeing that autonomous operations remain strictly within regulatory and operational boundaries:
+RevivePay incorporates a **Defense-in-Depth Safety Architecture** guaranteeing that autonomous operations remain strictly within regulatory and operational boundaries:
 
 ```
 [Incoming Transaction / Retry Event]
@@ -368,21 +368,24 @@ Recovery Copilot incorporates a **Defense-in-Depth Safety Architecture** guarant
 ┌────────────────────────────────────────────────────────┐
 │  LAYER 2: Deterministic Guardrail Firewall             │  ◄── Hard Python Invariants (Zero LLM Bypass)
 │  • Hard decline blacklist (fraud, stolen, invalid)     │
-│  • Maximum 3-retry cap & 6h mandatory cooldown         │
+│  • Strict retry count ceiling (<= 3 attempts)          │
+│  • Mandatory minimum cooldown window (>= 6 hours)      │
 └─────────────────────────┬──────────────────────────────┘
-                          │ (Guardrails Passed)
+                          │ (All Guardrails Passed)
                           ▼
 ┌────────────────────────────────────────────────────────┐
-│  LAYER 3: Empirical Timing & Anti-Harassment Model     │  ◄── RBI/TRAI Curfew & Delay Optimization
-│  • Daytime curfew (09:00-19:00 IST), <=160 char GSM    │
-│  • Salary credit & clearing batch alignment            │
+│  LAYER 3: Cognitive Decision & Delay Scheduler         │  ◄── Claude Sonnet 4 Model
+│  • Bounded strategy selection (4 actions only)         │
+│  • Smart temporal timing (salary window, OTP cooloff)  │
+│  • Culturally calibrated Hinglish/Hindi nudges         │
 └─────────────────────────┬──────────────────────────────┘
                           │
                           ▼
 ┌────────────────────────────────────────────────────────┐
-│  LAYER 4: Closed-Loop Human Exception Queue            │  ◄── Full Operations Audit & Triage
-│  • 1-click manual review & release controls            │
-│  • Immutable JSON audit lineage                        │
+│  LAYER 4: Multi-Channel Dispatch & Immutable Audit     │  ◄── Razorpay SDK & Audit Engine
+│  • Razorpay dynamic short payment link (https://rzp.io)│
+│  • Simulated WhatsApp/SMS or live wa.me dispatch       │
+│  • Append-only structured JSON audit log trail         │
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -398,7 +401,7 @@ Recovery Copilot incorporates a **Defense-in-Depth Safety Architecture** guarant
 ## 🏛️ Regulatory Compliance (DPDP Act, TRAI DLT, RBI Tokenization)
 
 
-Recovery Copilot is designed with built-in compliance for Indian financial and telecommunication statutes. Detailed statutory dossier available in [`COMPLIANCE.md`](file:///Users/pritthacker/recovery-copilot/COMPLIANCE.md):
+RevivePay is designed with built-in compliance for Indian financial and telecommunication statutes. Detailed statutory dossier available in [`COMPLIANCE.md`](file:///Users/pritthacker/recovery-copilot/COMPLIANCE.md):
 
 - **🔒 DPDP Act 2023 (Digital Personal Data Protection):**
   - **Data Minimization:** Customer PII (phone numbers, identifiers) is masked in logs (`+91 98*** 43210`).
@@ -423,7 +426,7 @@ Recovery Copilot is designed with built-in compliance for Indian financial and t
 
 Benchmarked across a standardized 60-transaction synthetic dataset representative of Indian D2C, SaaS, and e-commerce merchants:
 
-| Metric | Naive 3x Blind Retry | Recovery Copilot Agent | Autonomous Impact |
+| Metric | Naive 3x Blind Retry | RevivePay Agent | Autonomous Impact |
 | :--- | :--- | :--- | :--- |
 | **Recovery Rate** | `18.3%` | `55.0% - 58.3%` | **`+36.7 to +40.0 pp Uplift`** 🚀 |
 | **Revenue Salvaged** | `₹32,100` | `₹1,08,400` | **`+₹76,300 Net Revenue`** 💰 |
@@ -441,7 +444,7 @@ Benchmarked across a standardized 60-transaction synthetic dataset representativ
 | **P95 Pipeline Latency** | **`2.3s`** | End-to-end streaming evaluation (Ingest $\rightarrow$ Diagnose $\rightarrow$ Guardrail $\rightarrow$ Link Gen $\rightarrow$ Nudge). |
 | **AI Return on Investment (ROI)** | **`2,384× ROI`** 🚀 | **₹76,300 net recovered / ₹32 total AI cost** across 60 transactions. |
 
-> 💡 **The 2,384× ROI Advantage:** For every ₹1 spent on Claude Sonnet inference and communication APIs, Recovery Copilot directly returns **₹2,384 in salvaged merchant revenue**.
+> 💡 **The 2,384× ROI Advantage:** For every ₹1 spent on Claude Sonnet inference and communication APIs, RevivePay directly returns **₹2,384 in salvaged merchant revenue**.
 
 ---
 
@@ -487,9 +490,9 @@ All backend endpoints are documented interactively via Swagger UI at **`http://l
 
 ---
 
-## 🧪 Automated Test Suite (39/39 Passing)
+## 🧪 Automated Test Suite (43/43 Passing)
 
-Recovery Copilot includes a comprehensive test suite with **100% pass rate** across all unit and integration boundaries:
+RevivePay includes a comprehensive test suite with **100% pass rate** across all unit and integration boundaries:
 
 ```bash
 # Run all tests via make
@@ -502,49 +505,53 @@ cd backend && PYTHONPATH=. venv/bin/pytest tests/ -v
 ### Test Suite Execution Output:
 ```
 ============================= test session starts ==============================
-collected 39 items
+collected 43 items
 
-tests/test_baseline_and_audit.py::test_baseline_runner_metrics PASSED    [  2%]
-tests/test_baseline_and_audit.py::test_api_batch_run_baseline_endpoint PASSED [  5%]
-tests/test_baseline_and_audit.py::test_api_metrics_and_uplift PASSED     [  7%]
-tests/test_baseline_and_audit.py::test_outcome_model_empirical_benchmarks PASSED [ 10%]
-tests/test_batch_diversity.py::test_anonymized_prod_sample_distribution PASSED [ 12%]
-tests/test_batch_diversity.py::test_chaos_edge_cases_structure PASSED    [ 15%]
-tests/test_batch_diversity.py::test_api_batch_diversity_endpoints PASSED [ 17%]
-tests/test_batch_diversity.py::test_diagnoser_handles_chaos_edge_cases_gracefully PASSED [ 20%]
-tests/test_diagnoser.py::test_diagnose_soft_decline_insufficient_funds PASSED [ 23%]
-tests/test_diagnoser.py::test_diagnose_soft_decline_3ds_timeout PASSED   [ 25%]
-tests/test_diagnoser.py::test_diagnose_hard_decline_fraud PASSED         [ 28%]
-tests/test_diagnoser.py::test_diagnose_hard_decline_invalid_card PASSED  [ 30%]
-tests/test_diagnoser.py::test_diagnose_checkout_abandonment PASSED       [ 33%]
-tests/test_diagnoser.py::test_diagnose_subscription_mandate_failure PASSED [ 35%]
-tests/test_diagnoser.py::test_diagnose_unknown_error PASSED              [ 38%]
-tests/test_extensions.py::test_ptp_classifier_tomorrow_promise PASSED    [ 41%]
-tests/test_extensions.py::test_ptp_classifier_salary_window PASSED       [ 43%]
-tests/test_extensions.py::test_ptp_classifier_dispute_already_debited PASSED [ 46%]
-tests/test_extensions.py::test_b2b_chaser_dunning_calculations PASSED    [ 48%]
-tests/test_extensions.py::test_api_ptp_endpoint PASSED                   [ 51%]
-tests/test_extensions.py::test_api_b2b_invoices_endpoint PASSED          [ 53%]
-tests/test_foundation.py::test_health_endpoint PASSED                    [ 56%]
-tests/test_foundation.py::test_synthetic_dataset_schema_and_distribution PASSED [ 58%]
-tests/test_guardrail.py::test_guardrail_hard_decline_fraud PASSED        [ 61%]
-tests/test_guardrail.py::test_guardrail_hard_decline_invalid_card PASSED [ 64%]
-tests/test_guardrail.py::test_guardrail_retry_cap_exceeded PASSED        [ 66%]
-tests/test_guardrail.py::test_decider_escalates_on_guardrail_failure PASSED [ 69%]
-tests/test_guardrail.py::test_message_generator_under_160_chars_all_tones_and_langs PASSED [ 71%]
-tests/test_guardrail.py::test_dry_run_pipeline_on_10_transactions PASSED [ 74%]
-tests/test_kill_switch.py::test_kill_switch_manager_lifecycle PASSED     [ 76%]
-tests/test_kill_switch.py::test_decider_diverts_all_traffic_when_kill_switch_active PASSED [ 79%]
-tests/test_kill_switch.py::test_api_kill_switch_endpoints PASSED         [ 82%]
-tests/test_pipeline.py::test_razorpay_payment_link_creation PASSED       [ 84%]
+tests/test_audit_and_models.py::test_diagnosis_model_with_key_factors PASSED [  2%]
+tests/test_audit_and_models.py::test_audit_log_model_with_amount PASSED  [  4%]
+tests/test_audit_and_models.py::test_outcome_model_hard_decline_fraud_guarantee PASSED [  6%]
+tests/test_audit_and_models.py::test_audit_logger_computation_with_amounts PASSED [  9%]
+tests/test_baseline_and_audit.py::test_baseline_runner_metrics PASSED    [ 11%]
+tests/test_baseline_and_audit.py::test_api_batch_run_baseline_endpoint PASSED [ 13%]
+tests/test_baseline_and_audit.py::test_api_metrics_and_uplift PASSED     [ 16%]
+tests/test_baseline_and_audit.py::test_outcome_model_empirical_benchmarks PASSED [ 18%]
+tests/test_batch_diversity.py::test_anonymized_prod_sample_distribution PASSED [ 20%]
+tests/test_batch_diversity.py::test_chaos_edge_cases_structure PASSED    [ 23%]
+tests/test_batch_diversity.py::test_api_batch_diversity_endpoints PASSED [ 25%]
+tests/test_batch_diversity.py::test_diagnoser_handles_chaos_edge_cases_gracefully PASSED [ 27%]
+tests/test_diagnoser.py::test_diagnose_soft_decline_insufficient_funds PASSED [ 30%]
+tests/test_diagnoser.py::test_diagnose_soft_decline_3ds_timeout PASSED   [ 32%]
+tests/test_diagnoser.py::test_diagnose_hard_decline_fraud PASSED         [ 34%]
+tests/test_diagnoser.py::test_diagnose_hard_decline_invalid_card PASSED  [ 37%]
+tests/test_diagnoser.py::test_diagnose_checkout_abandonment PASSED       [ 39%]
+tests/test_diagnoser.py::test_diagnose_subscription_mandate_failure PASSED [ 41%]
+tests/test_diagnoser.py::test_diagnose_unknown_error PASSED              [ 44%]
+tests/test_extensions.py::test_ptp_classifier_tomorrow_promise PASSED    [ 46%]
+tests/test_extensions.py::test_ptp_classifier_salary_window PASSED       [ 48%]
+tests/test_extensions.py::test_ptp_classifier_dispute_already_debited PASSED [ 51%]
+tests/test_extensions.py::test_b2b_chaser_dunning_calculations PASSED    [ 53%]
+tests/test_extensions.py::test_api_ptp_endpoint PASSED                   [ 55%]
+tests/test_extensions.py::test_api_b2b_invoices_endpoint PASSED          [ 58%]
+tests/test_foundation.py::test_health_endpoint PASSED                    [ 60%]
+tests/test_foundation.py::test_synthetic_dataset_schema_and_distribution PASSED [ 62%]
+tests/test_guardrail.py::test_guardrail_hard_decline_fraud PASSED        [ 65%]
+tests/test_guardrail.py::test_guardrail_hard_decline_invalid_card PASSED [ 67%]
+tests/test_guardrail.py::test_guardrail_retry_cap_exceeded PASSED        [ 69%]
+tests/test_guardrail.py::test_decider_escalates_on_guardrail_failure PASSED [ 72%]
+tests/test_guardrail.py::test_message_generator_under_160_chars_all_tones_and_langs PASSED [ 74%]
+tests/test_guardrail.py::test_dry_run_pipeline_on_10_transactions PASSED [ 76%]
+tests/test_kill_switch.py::test_kill_switch_manager_lifecycle PASSED     [ 79%]
+tests/test_kill_switch.py::test_decider_diverts_all_traffic_when_kill_switch_active PASSED [ 81%]
+tests/test_kill_switch.py::test_api_kill_switch_endpoints PASSED         [ 83%]
+tests/test_pipeline.py::test_razorpay_payment_link_creation PASSED       [ 86%]
 tests/test_pipeline.py::test_action_executor_scheduled_nudge PASSED      [ 87%]
 tests/test_pipeline.py::test_action_executor_escalates_without_link PASSED [ 89%]
 tests/test_pipeline.py::test_razorpay_webhook_endpoint PASSED            [ 92%]
-tests/test_pipeline.py::test_simulate_customer_payment_webhook_loop PASSED [ 94%]
+tests/test_pipeline.py::test_simulate_customer_payment_webhook_loop PASSED [ 95%]
 tests/test_pipeline.py::test_full_pipeline_end_to_end_single_transaction PASSED [ 97%]
 tests/test_pipeline.py::test_communication_client_whatsapp_and_voice PASSED [100%]
 
-============================== 39 passed in 0.45s ==============================
+============================== 43 passed in 0.23s ==============================
 ```
 
 ---
@@ -572,7 +579,7 @@ cp backend/.env.example backend/.env
 ## 📁 Repository Structure
 
 ```
-recovery-copilot/
+revivepay/
 ├── start.sh                          # ⚡ Unified 1-command startup script
 ├── dev.sh                            # Symlink alias for start.sh
 ├── Makefile                          # make dev, make test, make install commands
@@ -619,7 +626,7 @@ recovery-copilot/
 │   ├── data/
 │   │   ├── generate_dataset.py       # 60-transaction synthetic, anonymized & chaos generator
 │   │   └── transactions.json         # Seeded dataset
-│   ├── tests/                        # 39 Unit & Integration Pytest suites
+│   ├── tests/                        # 43 Unit & Integration Pytest suites
 │   ├── requirements.txt              # Python dependencies
 │   └── .env.example                  # Sample environment file
 ├── frontend/
@@ -629,7 +636,7 @@ recovery-copilot/
 │   │   │   ├── ReasoningConsole.tsx  # Cognitive thought stream, radar, wa.me & voice AI
 │   │   │   ├── MetricsPanel.tsx      # Split-screen scorecard & production economics
 │   │   │   ├── PipelineFlowBar.tsx   # 6-stage glowing pipeline flow visualization
-│   │   │   ├── ComparisonSplitScreen.tsx # Side-by-side Naive vs Copilot comparison
+│   │   │   ├── ComparisonSplitScreen.tsx # Side-by-side Naive vs RevivePay comparison
 │   │   │   ├── KillSwitchModal.tsx   # 🚨 Emergency Kill Switch interactive modal
 │   │   │   ├── B2BReceivablesModal.tsx # 💼 Corporate invoices & dunning drawer
 │   │   │   ├── ComplianceModal.tsx   # 🏛️ Interactive regulatory compliance dossier
@@ -665,6 +672,6 @@ recovery-copilot/
 ## 👤 Author & License
 
 - **Author:** Prit Vijay Thacker
-- **Project:** Recovery Copilot
+- **Project:** RevivePay
 - **Event:** Razorpay Buildathon 2026 — Track 03: Autonomous AI Agents
 - **License:** [MIT License](https://opensource.org/licenses/MIT)

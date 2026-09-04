@@ -82,7 +82,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       id: 'act-batch',
       group: 'Actions',
       label: 'Generate fresh synthetic batch',
-      subtitle: '70 mixed failure transactions',
+      subtitle: '60 mixed failure transactions',
       icon: <RotateCcw className="w-4 h-4 text-[#9E9EA7]" />,
       shortcut: 'B',
       action: () => {
@@ -160,7 +160,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       subtitle: 'Repository documentation & test suite',
       icon: <ExternalLink className="w-4 h-4 text-[#6B6B75]" />,
       action: () => {
-        window.open('https://github.com/imagine1phoenix/recovery-copilot', '_blank');
+        window.open('https://github.com/imagine1phoenix/revivepay', '_blank');
         onClose();
       },
     },

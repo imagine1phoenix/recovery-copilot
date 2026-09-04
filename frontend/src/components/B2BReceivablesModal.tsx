@@ -21,6 +21,18 @@ export const B2BReceivablesModal: React.FC<B2BReceivablesModalProps> = ({ isOpen
   const [isGenerating, setIsGenerating] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const handleGenerateNotice = React.useCallback(async (invoice: B2BInvoice) => {
+    try {
+      setIsGenerating(true);
+      const res = await generateB2BDunning(invoice.invoice_id);
+      setDunningNotice(res.dunning_notice);
+      setIsGenerating(false);
+    } catch (err) {
+      setIsGenerating(false);
+      console.error(err);
+    }
+  }, []);
+
   useEffect(() => {
     if (isOpen) {
       fetchB2BInvoices()
@@ -33,19 +45,7 @@ export const B2BReceivablesModal: React.FC<B2BReceivablesModalProps> = ({ isOpen
         })
         .catch(console.error);
     }
-  }, [isOpen]);
-
-  const handleGenerateNotice = async (invoice: B2BInvoice) => {
-    try {
-      setIsGenerating(true);
-      const res = await generateB2BDunning(invoice.invoice_id);
-      setDunningNotice(res.dunning_notice);
-      setIsGenerating(false);
-    } catch (err) {
-      setIsGenerating(false);
-      console.error(err);
-    }
-  };
+  }, [isOpen, handleGenerateNotice]);
 
   if (!isOpen) return null;
 

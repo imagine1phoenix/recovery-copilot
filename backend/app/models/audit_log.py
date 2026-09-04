@@ -8,6 +8,7 @@ from app.models.decision import Decision
 
 class AuditLog(BaseModel):
     transaction_id: str
+    amount: Optional[float] = Field(default=None, description="Transaction amount in INR")
     timestamp: datetime
     raw_gateway_message: str
     diagnosis: Diagnosis

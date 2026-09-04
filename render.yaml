@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: recovery-copilot-backend
+    name: revivepay-backend
     env: python
     region: oregon
     plan: free
@@ -13,3 +13,18 @@ services:
         value: "true"
       - key: FRONTEND_URL
         value: "*"
+
+  - type: web
+    name: revivepay-frontend
+    env: static
+    region: oregon
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: revivepay-backend
+          property: host
+

@@ -1,5 +1,5 @@
 {
-  "name": "recovery-copilot",
+  "name": "revivepay",
   "version": "1.0.0",
   "private": true,
   "description": "Autonomous Failed Payment Recovery Agent for Indian Merchants",
@@ -16,7 +16,7 @@
     "fastapi",
     "react",
     "vite",
-    "recovery-copilot",
+    "revivepay",
     "autonomous-agent"
   ],
   "author": "Prit Vijay Thacker",

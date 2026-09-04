@@ -1,7 +1,7 @@
 .PHONY: dev start test test-backend test-frontend install help
 
 help:
-	@echo "⚡ Recovery Copilot Commands:"
+	@echo "⚡ RevivePay Commands:"
 	@echo "  make dev           - Boost up both frontend & backend concurrently"
 	@echo "  make test          - Run full test suite (backend pytest + frontend lint)"
 	@echo "  make test-backend  - Run backend pytest suite"

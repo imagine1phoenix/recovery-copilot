@@ -1,4 +1,4 @@
-# 🎨 Recovery Copilot — Design System Tokens & Guidelines
+# 🎨 RevivePay — Design System Tokens & Guidelines
 
 > **Design Philosophy:** Linear × Stripe × Vercel — Restrained, Editorial, Confident.  
 > **Aesthetic Tone:** Technical precision without neon halos, gradient text, or emoji-driven UI elements.

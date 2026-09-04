@@ -1,4 +1,4 @@
-# 5-Minute Hackathon Demo Script: Recovery Copilot
+# 5-Minute Hackathon Demo Script: RevivePay
 
 > **Razorpay Buildathon — Track 03: Autonomous AI Agents**  
 > **Presenter:** Prit Vijay Thacker  
@@ -29,7 +29,7 @@
 >
 > *Blind retries fail because if a user has insufficient balance or their 3DS OTP timed out, an immediate retry fails again. Worse, if a card was stolen or flagged for fraud, blindly retrying triggers merchant penalties and issuer strikes.*
 >
-> *Introducing **Recovery Copilot**: an autonomous AI agent that thinks like a payment operations specialist, respects deterministic safety guardrails, and recovers revenue on autopilot."*
+> *Introducing **RevivePay**: an autonomous AI agent that thinks like a payment operations specialist, respects deterministic safety guardrails, and recovers revenue on autopilot."*
 
 ---
 
@@ -37,7 +37,7 @@
 **Screen:** Point out the top header tags: `Track 03 • Autonomous AI Agent`, `Claude Sonnet 4`, `Deterministic Guardrails Active`.
 
 **Speaker:**
-> *"Recovery Copilot separates intelligence into two strict layers:*
+> *"RevivePay separates intelligence into two strict layers:*
 > - *The **Cognitive Layer** powered by Anthropic Claude reads cryptic, non-standard Indian gateway error strings, diagnoses the true root cause, schedules optimal retry windows (like salary credit days or 3DS cooldowns), and crafts culturally contextual Hinglish nudges.*
 > - *The **Deterministic Safety Layer** is hardcoded in Python. It guarantees with mathematical certainty: zero retries on hard declines, maximum 3 attempts per transaction, and mandatory cooldown windows."*
 
@@ -47,7 +47,7 @@
 **Action:** Click the blue `[⚡ Run Agent Pipeline]` button. Watch the live SSE stream animate cards and print real-time telemetry into the Reasoning Console.
 
 **Speaker:**
-> *"Let's watch Recovery Copilot process our batch of 60 live failed transactions.*
+> *"Let's watch RevivePay process our batch of 60 live failed transactions.*
 > 
 > *Notice the center Reasoning Console streaming in real time:*
 > 1. *Here is `txn_001` — a UPI Insufficient Funds error. Claude diagnoses `SOFT_DECLINE_INSUFFICIENT_FUNDS` with 89% confidence.*
@@ -61,11 +61,11 @@
 **Action:** Click the red `[⚠️ Exceptions (12)]` button in the top bar to open the slide-up Exception Drawer.
 
 **Speaker:**
-> *"Now let's see how Recovery Copilot handles high-risk transactions.*
+> *"Now let's see how RevivePay handles high-risk transactions.*
 >
 > *Here in our Human Exception Queue, 12 transactions were blocked from auto-retrying. Why?*
 > - *Look at `txn_003` and `txn_015`: Stolen card and CVV mismatch. The guardrail immediately vetoed retrying to protect merchant chargeback ratios.*
-> - *Recovery Copilot recommends clear merchant actions: 'Flag card for security; request customer to supply a different payment instrument.'*
+> - *RevivePay recommends clear merchant actions: 'Flag card for security; request customer to supply a different payment instrument.'*
 > - *Clicking 'Inspect Audit' opens an immutable, timestamped chronological decision lineage with copyable JSON for compliance officers."*
 
 ---
@@ -76,13 +76,13 @@
 **Speaker:**
 > *"Finally, let's look at the financial results.*
 > - *The **Naive 3x Retry Baseline** recovered only **18.3%** of transactions and wasted 27 attempts on fraudulent cards.*
-> - * **Recovery Copilot** recovered **55.0%** of transactions — delivering a **+36.7 percentage point recovery uplift** and recovering over **₹76,000 in net incremental revenue** on just a single 60-transaction batch!*
+> - * **RevivePay** recovered **55.0%** of transactions — delivering a **+36.7 percentage point recovery uplift** and recovering over **₹76,000 in net incremental revenue** on just a single 60-transaction batch!*
 > - *Most importantly: **0 Guardrail Violations** permitted."*
 
 ---
 
 ## Act 6: Conclusion (4:15 – 4:45)
 **Speaker:**
-> *"Recovery Copilot proves that autonomous AI agents can operate safely in mission-critical fintech workflows when backed by deterministic guardrails.*
+> *"RevivePay proves that autonomous AI agents can operate safely in mission-critical fintech workflows when backed by deterministic guardrails.*
 > *Built with FastAPI, Anthropic Claude Sonnet, Razorpay Python SDK, and React 18 with TailwindCSS.*
 > *Thank you, and we welcome your questions!"*

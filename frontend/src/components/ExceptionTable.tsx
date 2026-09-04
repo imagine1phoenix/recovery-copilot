@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { X, Download, ShieldCheck } from 'lucide-react';
-import type { AuditLog } from '../types';
+import type { AuditLog, Transaction } from '../types';
 
 interface ExceptionTableProps {
   isOpen: boolean;
   onClose: () => void;
   exceptions: AuditLog[];
   onSelectAudit: (audit: AuditLog) => void;
+  transactions?: Transaction[];
 }
 
 type FilterChip = 'ALL' | 'FRAUD' | 'INVALID_CARD' | 'MAX_RETRIES';
@@ -16,10 +17,23 @@ function humanizeReason(exc: AuditLog) {
   const raw = (exc.raw_gateway_message || '').toUpperCase();
   const breach = exc.guardrail_checks.reason || '';
 
-  if (root === 'HARD_DECLINE_FRAUD_RISK' || root === 'HARD_DECLINE_CARD_STOLEN' || raw.includes('FRAUD') || raw.includes('STOLEN') || raw.includes('LOST')) {
+  if (
+    root === 'HARD_DECLINE_FRAUD' ||
+    root === 'HARD_DECLINE_FRAUD_RISK' ||
+    root === 'HARD_DECLINE_CARD_STOLEN' ||
+    raw.includes('FRAUD') ||
+    raw.includes('STOLEN') ||
+    raw.includes('LOST')
+  ) {
     return 'Stolen card / suspected fraud flagged by issuer';
   }
-  if (root === 'HARD_DECLINE_INVALID_CARD' || raw.includes('INVALID') || raw.includes('EXPIRED') || raw.includes('LUHN') || raw.includes('CVV')) {
+  if (
+    root === 'HARD_DECLINE_INVALID_CARD' ||
+    raw.includes('INVALID') ||
+    raw.includes('EXPIRED') ||
+    raw.includes('LUHN') ||
+    raw.includes('CVV')
+  ) {
     return 'Invalid card credentials or expired card';
   }
   if (exc.guardrail_checks.checks?.retry_count_ok === false || raw.includes('MAX_RETRY') || raw.includes('CAP')) {
@@ -34,10 +48,22 @@ function humanizeReason(exc: AuditLog) {
 function getCategoryFilter(exc: AuditLog): FilterChip {
   const root = exc.diagnosis.root_cause || '';
   const raw = (exc.raw_gateway_message || '').toUpperCase();
-  if (root === 'HARD_DECLINE_FRAUD_RISK' || root === 'HARD_DECLINE_CARD_STOLEN' || raw.includes('FRAUD') || raw.includes('STOLEN')) {
+  if (
+    root === 'HARD_DECLINE_FRAUD' ||
+    root === 'HARD_DECLINE_FRAUD_RISK' ||
+    root === 'HARD_DECLINE_CARD_STOLEN' ||
+    raw.includes('FRAUD') ||
+    raw.includes('STOLEN')
+  ) {
     return 'FRAUD';
   }
-  if (root === 'HARD_DECLINE_INVALID_CARD' || raw.includes('INVALID') || raw.includes('EXPIRED') || raw.includes('LUHN') || raw.includes('CVV')) {
+  if (
+    root === 'HARD_DECLINE_INVALID_CARD' ||
+    raw.includes('INVALID') ||
+    raw.includes('EXPIRED') ||
+    raw.includes('LUHN') ||
+    raw.includes('CVV')
+  ) {
     return 'INVALID_CARD';
   }
   if (exc.guardrail_checks.checks?.retry_count_ok === false) {
@@ -51,6 +77,7 @@ export const ExceptionTable: React.FC<ExceptionTableProps> = ({
   onClose,
   exceptions,
   onSelectAudit,
+  transactions,
 }) => {
   const [filter, setFilter] = useState<FilterChip>('ALL');
 
@@ -75,10 +102,13 @@ export const ExceptionTable: React.FC<ExceptionTableProps> = ({
   const handleExportCSV = () => {
     const headers = 'Transaction_ID,Amount,Root_Cause,Reason,Timestamp\n';
     const rows = exceptions
-      .map(
-        (e) =>
-          `"${e.transaction_id}","${e.decision.action}","${e.diagnosis.root_cause}","${e.raw_gateway_message.replace(/"/g, '""')}","${e.timestamp}"`
-      )
+      .map((e) => {
+        const amt =
+          e.amount ??
+          transactions?.find((t) => t.transaction_id === e.transaction_id)?.amount ??
+          0;
+        return `"${e.transaction_id}","${amt}","${e.diagnosis.root_cause}","${(e.raw_gateway_message || '').replace(/"/g, '""')}","${e.timestamp}"`;
+      })
       .join('\n');
     const blob = new Blob([headers + rows], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
@@ -174,7 +204,11 @@ export const ExceptionTable: React.FC<ExceptionTableProps> = ({
 
                   {/* Right Column: Amount */}
                   <div className="font-mono text-[13px] font-medium text-[#EDEDEE] tabular-nums flex-shrink-0">
-                    ₹2,499
+                    {exc.amount !== undefined && exc.amount !== null
+                      ? `₹${exc.amount.toLocaleString('en-IN')}`
+                      : transactions?.find((t) => t.transaction_id === exc.transaction_id)?.amount !== undefined
+                      ? `₹${transactions.find((t) => t.transaction_id === exc.transaction_id)!.amount.toLocaleString('en-IN')}`
+                      : '₹2,499'}
                   </div>
                 </div>
               );

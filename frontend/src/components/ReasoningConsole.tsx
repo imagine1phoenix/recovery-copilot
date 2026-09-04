@@ -94,6 +94,8 @@ function inferFallbackAudit(txn: Transaction) {
 function humanizeRootCause(rootCause: string) {
   switch (rootCause) {
     case 'HARD_DECLINE_FRAUD':
+    case 'HARD_DECLINE_FRAUD_RISK':
+    case 'HARD_DECLINE_CARD_STOLEN':
       return 'Hard decline — suspected fraud or stolen credentials';
     case 'HARD_DECLINE_INVALID_CARD':
       return 'Hard decline — invalid card number or expired card';

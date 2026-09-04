@@ -136,7 +136,7 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <div className="text-[11px] text-[#6B6B75]">Recovery Copilot</div>
+                <div className="text-[11px] text-[#6B6B75]">RevivePay</div>
                 {isRunningBaseline ? (
                   <div className="skeleton h-6 w-16 mt-1 rounded-[4px]" />
                 ) : (
@@ -295,7 +295,7 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({
 
             <div className="p-6 overflow-y-auto custom-scrollbar space-y-4 text-[13px] text-[#9E9EA7]">
               <p className="leading-relaxed">
-                Recovery Copilot utilizes an empirical probability matrix calibrated against published payment telemetry benchmarks from <strong>Razorpay</strong>, <strong>RBI Payment Vision 2025</strong>, and <strong>NPCI</strong>.
+                RevivePay utilizes an empirical probability matrix calibrated against published payment telemetry benchmarks from <strong>Razorpay</strong>, <strong>RBI Payment Vision 2025</strong>, and <strong>NPCI</strong>.
               </p>
 
               <div className="rounded-[6px] border border-[rgba(255,255,255,0.06)] overflow-hidden text-[12px]">

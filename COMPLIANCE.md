@@ -1,12 +1,12 @@
 # 🛡️ Regulatory & Legal Compliance Framework
 
-**Recovery Copilot** is architected to operate within India's strict financial, telecommunication, and data privacy regulatory frameworks. This document details how the system complies with the **Digital Personal Data Protection (DPDP) Act 2023**, **TRAI DLT (TCCCPR 2018) regulations**, **RBI Card-on-File Tokenization & e-Mandate Guidelines**, and **NPCI UPI Standards**.
+**RevivePay** is architected to operate within India's strict financial, telecommunication, and data privacy regulatory frameworks. This document details how the system complies with the **Digital Personal Data Protection (DPDP) Act 2023**, **TRAI DLT (TCCCPR 2018) regulations**, **RBI Card-on-File Tokenization & e-Mandate Guidelines**, and **NPCI UPI Standards**.
 
 ---
 
 ## 📑 Compliance Summary Matrix
 
-| Regulatory Body | Framework / Statute | Compliance Mechanism in Recovery Copilot |
+| Regulatory Body | Framework / Statute | Compliance Mechanism in RevivePay |
 | :--- | :--- | :--- |
 | **MeitY / DPDP Board** | **DPDP Act 2023** (Digital Personal Data Protection) | PII Masking, Data Minimization, Legitimate Purpose Processing, Right to Opt-Out / Erasure. |
 | **TRAI / Telecom Operators** | **TRAI DLT / TCCCPR 2018** (Commercial Communications) | Registered PE-IDs, Approved Transactional Sender IDs (`RZPREV`), Registered Content Template IDs. |
@@ -23,7 +23,7 @@ The DPDP Act governs the processing of digital personal data in India, enforcing
 
 ```mermaid
 flowchart LR
-    A[Raw Failure Event] --> B[Recovery Copilot Processor]
+    A[Raw Failure Event] --> B[RevivePay Processor]
     B --> C[PII Masking Filter]
     C --> D["Phone: +91 98*** 43210\nCard: Visa Token ****-4242"]
     B --> E[Opt-Out / DNC Parser]
@@ -73,19 +73,19 @@ Template Text:
 ## 3. 💳 RBI Card-on-File Tokenization & e-Mandate Standards
 
 ### 1. Card-on-File (CoF) Tokenization (RBI Circular RBI/2021-22/96):
-- Recovery Copilot operates in strict compliance with RBI tokenization directives:
+- RevivePay operates in strict compliance with RBI tokenization directives:
   - **Zero PAN Storage:** Raw 16-digit card numbers and 3-digit CVVs are never processed, logged, or stored by the agent.
   - **Network Token References:** All subscription retries invoke Razorpay's tokenized credentials (`token_...`), verified via issuer bank cryptograms.
 
 ### 2. e-Mandate & Standing Instructions (SI) on Cards / UPI:
-- **Pre-Debit Notifications:** For subscription mandate retries under `SUBSCRIPTION_MANDATE_FAILURE`, Recovery Copilot schedules notifications $\ge 24$ hours in advance in compliance with RBI circular `DPSS.CO.PD No.612/02.14.003/2021-22`.
+- **Pre-Debit Notifications:** For subscription mandate retries under `SUBSCRIPTION_MANDATE_FAILURE`, RevivePay schedules notifications $\ge 24$ hours in advance in compliance with RBI circular `DPSS.CO.PD No.612/02.14.003/2021-22`.
 - **₹15,000 AFA Limit Enforcement:** Failures exceeding RBI's Additional Factor of Authentication (AFA) cap for auto-debit are automatically routed to interactive Payment Links rather than silent retries.
 
 ---
 
 ## 4. ⚖️ Fair Recovery Practices & Anti-Harassment Policy
 
-To prevent predatory dunning and customer harassment, Recovery Copilot's deterministic guardrail engine hardcodes consumer protection rules:
+To prevent predatory dunning and customer harassment, RevivePay's deterministic guardrail engine hardcodes consumer protection rules:
 
 | Guardrail Rule | Hardcoded Threshold | Regulatory Rationale |
 | :--- | :--- | :--- |
@@ -99,7 +99,7 @@ To prevent predatory dunning and customer harassment, Recovery Copilot's determi
 
 ## 5. 📜 Statutory Audit Lineage for Financial Auditors
 
-Every automated action taken by Recovery Copilot is stored in an append-only, immutable `AuditLog` structure:
+Every automated action taken by RevivePay is stored in an append-only, immutable `AuditLog` structure:
 - Gateway Raw Diagnostic Payload
 - Claude Sonnet 4 Cognitive Reasoning & Confidence Score
 - Guardrail Verification Checksum

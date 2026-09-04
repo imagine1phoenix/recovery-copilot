@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # ==============================================================================
-# ⚡ Recovery Copilot — Unified Startup Script
+# ⚡ RevivePay — Unified Startup Script
 # Boots both Backend (FastAPI :8000) and Frontend (Vite :5173) in one command.
 # Handles graceful shutdown (Ctrl+C), venv activation, and dependency checks.
 # ==============================================================================
@@ -26,35 +26,35 @@ FRONTEND_DIR="$ROOT_DIR/frontend"
 # Banner
 echo -e "${COLOR_CYAN}${COLOR_BOLD}"
 echo "  ⚡ ======================================================= ⚡"
-echo "        RECOVERY COPILOT — UNIFIED DEV ENVIRONMENT            "
+echo "            REVIVEPAY — UNIFIED DEV ENVIRONMENT               "
 echo "  ⚡ ======================================================= ⚡"
 echo -e "${COLOR_RESET}"
 
 # 1. Check & Setup Backend
-echo -e "${COLOR_BLUE}[COPILOT]${COLOR_RESET} 🔍 Checking Backend environment..."
+echo -e "${COLOR_BLUE}[REVIVEPAY]${COLOR_RESET} 🔍 Checking Backend environment..."
 
 if [ -f "$BACKEND_DIR/venv/bin/activate" ]; then
     PYTHON_EXEC="$BACKEND_DIR/venv/bin/python"
     UVICORN_EXEC="$BACKEND_DIR/venv/bin/uvicorn"
 elif command -v python3 &> /dev/null; then
-    echo -e "${COLOR_YELLOW}[COPILOT] ⚠️ backend/venv not found. Using system python3...${COLOR_RESET}"
+    echo -e "${COLOR_YELLOW}[REVIVEPAY] ⚠️ backend/venv not found. Using system python3...${COLOR_RESET}"
     PYTHON_EXEC="python3"
     UVICORN_EXEC="uvicorn"
 else
-    echo -e "${COLOR_RED}[COPILOT] ❌ Python 3 is required but not installed.${COLOR_RESET}"
+    echo -e "${COLOR_RED}[REVIVEPAY] ❌ Python 3 is required but not installed.${COLOR_RESET}"
     exit 1
 fi
 
 # Ensure synthetic dataset exists
 if [ ! -f "$BACKEND_DIR/data/transactions.json" ]; then
-    echo -e "${COLOR_YELLOW}[COPILOT] 📦 Synthetic dataset missing. Generating 60 transactions...${COLOR_RESET}"
+    echo -e "${COLOR_YELLOW}[REVIVEPAY] 📦 Synthetic dataset missing. Generating 60 transactions...${COLOR_RESET}"
     (cd "$BACKEND_DIR" && "$PYTHON_EXEC" data/generate_dataset.py)
 fi
 
 # 2. Check & Setup Frontend
-echo -e "${COLOR_BLUE}[COPILOT]${COLOR_RESET} 🔍 Checking Frontend dependencies..."
+echo -e "${COLOR_BLUE}[REVIVEPAY]${COLOR_RESET} 🔍 Checking Frontend dependencies..."
 if [ ! -d "$FRONTEND_DIR/node_modules" ]; then
-    echo -e "${COLOR_YELLOW}[COPILOT] 📦 frontend/node_modules missing. Running npm install...${COLOR_RESET}"
+    echo -e "${COLOR_YELLOW}[REVIVEPAY] 📦 frontend/node_modules missing. Running npm install...${COLOR_RESET}"
     (cd "$FRONTEND_DIR" && npm install)
 fi
 
@@ -63,7 +63,7 @@ check_port() {
     local port=$1
     local name=$2
     if lsof -Pi :"$port" -sTCP:LISTEN -t >/dev/null 2>&1 ; then
-        echo -e "${COLOR_YELLOW}[COPILOT] ⚠️ Port $port ($name) is currently in use. Existing process PID: $(lsof -ti :"$port" | tr '\n' ' ')${COLOR_RESET}"
+        echo -e "${COLOR_YELLOW}[REVIVEPAY] ⚠️ Port $port ($name) is currently in use. Existing process PID: $(lsof -ti :"$port" | tr '\n' ' ')${COLOR_RESET}"
     fi
 }
 check_port 8000 "Backend FastAPI"
@@ -75,7 +75,7 @@ FRONTEND_PID=""
 
 cleanup() {
     echo ""
-    echo -e "${COLOR_YELLOW}[COPILOT] 🛑 Shutting down Recovery Copilot servers cleanly...${COLOR_RESET}"
+    echo -e "${COLOR_YELLOW}[REVIVEPAY] 🛑 Shutting down RevivePay servers cleanly...${COLOR_RESET}"
     
     if [ -n "$BACKEND_PID" ] && kill -0 "$BACKEND_PID" 2>/dev/null; then
         kill -SIGTERM "$BACKEND_PID" 2>/dev/null || true
@@ -87,7 +87,7 @@ cleanup() {
     wait "$BACKEND_PID" 2>/dev/null || true
     wait "$FRONTEND_PID" 2>/dev/null || true
     
-    echo -e "${COLOR_GREEN}[COPILOT] ✨ All processes terminated safely. Goodbye!${COLOR_RESET}"
+    echo -e "${COLOR_GREEN}[REVIVEPAY] ✨ All processes terminated safely. Goodbye!${COLOR_RESET}"
     exit 0
 }
 

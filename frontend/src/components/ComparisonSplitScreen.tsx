@@ -82,11 +82,11 @@ export const ComparisonSplitScreen: React.FC<ComparisonSplitScreenProps> = ({ me
           </div>
         </div>
 
-        {/* Right: Recovery Copilot (Autonomous Agent) */}
+        {/* Right: RevivePay (Autonomous Agent) */}
         <div className="p-3 rounded-[6px] bg-[#111113] border border-[rgba(255,255,255,0.06)] space-y-2 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between text-[10px] font-mono text-[#3B82F6] uppercase tracking-wider mb-1">
-              <span>Recovery Copilot</span>
+              <span>RevivePay</span>
               <span className="text-[9px] text-[#10B981]">AI Agent</span>
             </div>
             <div

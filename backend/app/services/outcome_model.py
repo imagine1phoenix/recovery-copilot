@@ -1,5 +1,5 @@
 """
-⚡ Recovery Copilot — Empirical Outcome Model
+⚡ RevivePay — Empirical Outcome Model
 Calibrated probabilistic model based on published payment retry & recovery benchmarks
 from Razorpay State of Payments, RBI Payment Systems Vision, and NPCI UPI Drop-off studies.
 """
@@ -41,6 +41,7 @@ class OutcomeModel:
         ("SUBSCRIPTION_MANDATE_FAILURE", "SCHEDULED_RETRY_WITH_NUDGE"): 0.55,
         
         # Hard Declines: Stolen cards, fraud, invalid credentials have mathematically 0.0% recovery (100% blocked)
+        ("HARD_DECLINE_FRAUD", "ESCALATE_TO_EXCEPTION"): 0.0,
         ("HARD_DECLINE_FRAUD_RISK", "ESCALATE_TO_EXCEPTION"): 0.0,
         ("HARD_DECLINE_INVALID_CARD", "ESCALATE_TO_EXCEPTION"): 0.0,
         ("HARD_DECLINE_CARD_STOLEN", "ESCALATE_TO_EXCEPTION"): 0.0,
